@@ -1,5 +1,5 @@
 {
-  "name": "portfolio-app",
+  "name": "saif-khan-portfolio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:contact": "node --test tests/contact.test.mjs"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.21.0",
@@ -28,5 +29,8 @@
   "allowScripts": {
     "sharp@0.34.5": true,
     "unrs-resolver@1.12.2": true
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

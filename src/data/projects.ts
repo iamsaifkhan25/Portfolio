@@ -11,8 +11,6 @@ export interface ProjectImage {
   readonly height: number;
   readonly caption: string;
   readonly title?: string;
-  readonly capturedOn?: string; // YYYY-MM-DD when known; never infer from file timestamps.
-  readonly version?: string;
 }
 
 export interface ProjectPipeline {
@@ -28,11 +26,8 @@ export interface Project {
   readonly subtitle?: string;
   readonly summary: string;
   readonly category: string;
-  readonly description: string;
   readonly techStack: readonly string[];
   readonly status: ProjectStatus;
-  readonly placement: "lead" | "featured" | "additional";
-  readonly highlights?: readonly string[];
   readonly limitation?: string;
   readonly links: {
     readonly source?: `https://${string}`;
@@ -61,11 +56,8 @@ export const projectStatusLabels: Record<ProjectStatus, string> = {
   "on-hold": "On hold",
 };
 
-// Owner-confirmed statuses and link decisions: docs/MILESTONE_2B_PROJECT_EVIDENCE.md.
-// Owner-approved first-person stories: docs/PROJECT_CASE_STUDIES.md (Milestone 3A.4).
-// Capture guide: docs/PROJECT_IMAGES.md.
-// Source links must be public. Owner-confirmed site URLs remain valid when automated
-// checks are inconclusive. Image provenance: docs/PROJECT_IMAGES.md and project-image-manifest.json.
+// Project content shown on /projects and in the expanded case-study dialog.
+// Images live in public/projects/<id>/ as WebP; see docs/ARCHITECTURE.md.
 export const projects: readonly Project[] = [
   {
     id: "open-study-deck",
@@ -105,15 +97,8 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "Study tool",
-    description:
-      "A study tool that turns pasted notes or textbook images into summaries, simplified explanations, outlines, and flashcards with Gemini. Use limited guest access or bring your own API key.",
     techStack: ["HTML / CSS", "JavaScript", "Vite", "Gemini", "Cloudflare Pages Functions / KV / Turnstile"],
     status: "live",
-    placement: "lead",
-    highlights: [
-      "Keep generated decks in a browser-based study library.",
-      "Style study cards and export them as PNG images.",
-    ],
     links: {
       demo: "https://openstudydeck.com/",
       source: "https://github.com/iamsaifkhan25/Open-Study-Deck",
@@ -179,15 +164,8 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "Audio-reactive 3D",
-    description:
-      "A browser experience I built around music and 3D environments. Local audio drives the movement and atmosphere of WebGL worlds, from neon structures to snowfall and molten gold.",
     techStack: ["React", "TypeScript", "Vite", "Three.js / React Three Fiber", "Web Audio"],
     status: "on-hold",
-    placement: "featured",
-    highlights: [
-      "A guest studio with a session playlist for local audio files.",
-      "Existing world renderers form the prototype baseline.",
-    ],
     limitation: "Development is on hold. Existing worlds and prototypes remain part of the work; planned experiences and features are not all shipped. Current demo availability is unconfirmed.",
     links: {},
     coverImage: {
@@ -267,15 +245,8 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "Evidence and policy audit",
-    description:
-      "An entry developed for the October 2026 HackerRank Orchestrate hackathon, not an official HackerRank product. This Python agent traces identity history and surviving records for deletion requests, then proposes remediation and verification steps with source references.",
     techStack: ["Python", "SQLite", "pypdf"],
     status: "hackathon-complete",
-    placement: "featured",
-    highlights: [
-      "Reconstructs what the evidence supports at the audit timestamp.",
-      "Keeps uncertain cases explicit and checks the CSV output contract.",
-    ],
     limitation: "The hackathon attempt is complete. This best-effort candidate is not a fully valid final output or a production-ready service. No live deletion actions were executed.",
     links: {
       source: "https://github.com/iamsaifkhan25/October-Hackerrank-Orchestrate-2026",
@@ -360,11 +331,8 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "Cozy 3D game",
-    description:
-      "An early Unity prototype for a cozy game. I have developed one house asset and a prototype character and environment, with experiments in materials, lighting, camera-relative movement, camera zones, and a gate interaction.",
     techStack: ["Unity", "C#", "URP", "Input System", "Cinemachine"],
     status: "in-development",
-    placement: "additional",
     limitation: "Early prototype, not publicly released. Only one house asset and a prototype character and environment have been developed; the village and broader gameplay systems remain planned.",
     links: {
       source: "https://github.com/iamsaifkhan25/Game-Of-No-Lore",
@@ -410,11 +378,8 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "Styling and code generation",
-    description:
-      "A tool I built to experiment with glassmorphism. Adjust blur, transparency, borders, and shadows in a preview canvas, explore presets, and copy styling code. A separate analyzer checks pasted styles for the main glass effects.",
     techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     status: "live",
-    placement: "featured",
     links: {
       demo: "https://cssfrosting.com",
       source: "https://github.com/iamsaifkhan25/CSS-frosting",
@@ -425,7 +390,6 @@ export const projects: readonly Project[] = [
       width: 1600,
       height: 777,
       caption: "CSS Frosting home page and interactive glass-style demo.",
-      version: "v2.0 shown in the interface",
     },
     screenshots: [
       {
@@ -435,7 +399,6 @@ export const projects: readonly Project[] = [
         width: 1600,
         height: 776,
         caption: "Generator preview with styling controls and CSS output. Preview cardholder name, card suffix, and expiry are masked as a precaution.",
-        version: "v2.0 shown in the interface",
       },
       {
         src: "/projects/css-frosting/analyzer-result.webp",
@@ -444,7 +407,6 @@ export const projects: readonly Project[] = [
         width: 1600,
         height: 777,
         caption: "Analyzer input, preview, and the tool's own style scores; these are not an independent accessibility assessment.",
-        version: "v2.0 shown in the interface",
       },
     ],
   },

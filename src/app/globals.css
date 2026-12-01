@@ -142,23 +142,12 @@ body {
   box-shadow: var(--shadow-surface);
 }
 
-.glass-panel-hover {
-  transition: background-color var(--transition-feedback), border-color var(--transition-feedback);
-}
-.glass-panel-hover:hover {
-  background: var(--color-raised);
-  border-color: var(--color-control);
-}
-
 /* Opaque surfaces remain the default when neither filter is supported. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-panel {
     background: var(--color-glass-bg);
     backdrop-filter: blur(var(--surface-blur));
     -webkit-backdrop-filter: blur(var(--surface-blur));
-  }
-  .glass-panel-hover:hover {
-    background: var(--color-glass-raised);
   }
 }
 

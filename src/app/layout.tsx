@@ -64,23 +64,18 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} h-full antialiased dark`}
       style={{ colorScheme: "dark" }}
-      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans relative">
-        {/* Skip link for keyboard users */}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
 
-        {/* Glowing Background Orbs */}
         <BackgroundOrbs />
 
-        {/* Global Navigation Bar */}
         <div className="w-full pt-4">
           <Navbar />
         </div>
 
-        {/* Page Content */}
         <main
           id="main-content"
           className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-16 flex flex-col justify-start"
@@ -88,7 +83,6 @@ export default function RootLayout({
           {children}
         </main>
 
-        {/* Global Footer */}
         <Footer />
       </body>
     </html>

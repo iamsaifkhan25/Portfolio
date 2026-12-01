@@ -1,4 +1,4 @@
-import React from "react";
+import { contact } from "@/lib/site";
 import styles from "./SiteShell.module.css";
 
 export default function Footer() {
@@ -11,13 +11,13 @@ export default function Footer() {
           <p>&copy; {new Date().getFullYear()} Saif Khan. All rights reserved.</p>
         </div>
         <div className={styles.footerDetails}>
-          <p>New Delhi, India</p>
-          <a href="mailto:iamsaifkhan25@gmail.com">iamsaifkhan25@gmail.com</a>
+          <p>{contact.location}</p>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
           <div className={styles.socialLinks}>
-            <a href="https://github.com/iamsaifkhan25" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile">
+            <a href={contact.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile">
               GitHub
             </a>
-            <a href="https://www.linkedin.com/in/iamsaifkhan25" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
+            <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
               LinkedIn
             </a>
           </div>
