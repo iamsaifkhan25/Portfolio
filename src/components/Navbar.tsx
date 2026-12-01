@@ -1,10 +1,17 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import styles from "./SiteShell.module.css";
+
+const navLinks = [
+  { name: "Home", href: "/" },
+  { name: "Projects", href: "/projects" },
+  { name: "Resume", href: "/resume" },
+  { name: "Contact", href: "/contact" },
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -69,13 +76,6 @@ export default function Navbar() {
     return () => desktop.removeEventListener("change", handleBreakpointChange);
   }, [closeMenu]);
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Projects", href: "/projects" },
-    { name: "Resume", href: "/resume" },
-    { name: "Contact", href: "/contact" },
-  ];
-
   const isActive = (path: string) => {
     if (path === "/") {
       return pathname === "/";
@@ -86,7 +86,7 @@ export default function Navbar() {
   return (
     <nav ref={navRef} aria-label="Main navigation" className={styles.nav}>
       <div className={`glass-panel ${styles.masthead}`}>
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={styles.identity}>
+        <Link href="/" className={styles.identity}>
           Saif Khan
         </Link>
         <div ref={desktopLinksRef} className={styles.desktopLinks}>

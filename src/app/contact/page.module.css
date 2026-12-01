@@ -4,7 +4,7 @@
   min-width: 0;
 }
 
-.introduction, .details, .message, .fallback {
+.introduction, .details, .message {
   display: grid;
   align-content: start;
   gap: var(--space-6);
@@ -13,7 +13,7 @@
 
 .introduction { max-width: var(--measure-reading); }
 .layout { display: grid; gap: var(--space-12); min-width: 0; }
-.details, .message, .fallback {
+.details, .message {
   border-top: var(--border-separator);
   padding-top: var(--space-6);
 }
@@ -53,7 +53,7 @@
   padding-block: var(--space-4);
   border-top: var(--border-separator);
 }
-.row dd, .fallback p { overflow-wrap: anywhere; }
+.row dd { overflow-wrap: anywhere; }
 .contactLink {
   display: inline-block;
   min-height: var(--space-12);
@@ -75,13 +75,6 @@
   padding: var(--space-6);
   border-radius: var(--radius-panel);
   min-width: 0;
-}
-.formNotice {
-  padding-bottom: var(--space-4);
-  border-bottom: var(--border-separator);
-  font-size: var(--type-metadata-size);
-  line-height: var(--leading-prose);
-  color: var(--color-muted);
 }
 .form { display: grid; gap: var(--space-4); min-width: 0; }
 .failure { display: grid; gap: var(--space-4); min-width: 0; }
