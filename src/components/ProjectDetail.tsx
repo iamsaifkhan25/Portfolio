@@ -52,7 +52,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
           <p>{project.caseStudy.purpose}</p>
         </section>
         <section>
-          <h3>What I built</h3>
+          <h3>{project.status === "in-development" ? "What it does" : "What I built"}</h3>
           <ul className={styles.featureList}>
             {project.caseStudy.features.map((feature) => <li key={feature}>{feature}</li>)}
           </ul>

@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata(
   "Projects",
-  "Tools, experiments, and a game I'm slowly building.",
+  "Tools, experiments, and an AI project I'm building now.",
   "/projects",
 );
 
@@ -17,7 +17,7 @@ export default function ProjectsPage() {
       <header className={styles.introduction}>
         <h1 className="type-page-title font-display-serif">Projects</h1>
         <p className="type-intro">
-          Tools, experiments, and a game I&apos;m slowly building. Each one has given me
+          Tools, experiments, and an AI project I&apos;m building now. Each one has given me
           something different to work through, and there&apos;s still more to learn.
         </p>
       </header>
