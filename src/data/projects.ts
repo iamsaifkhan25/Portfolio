@@ -323,7 +323,7 @@ export const projects: readonly Project[] = [
       ],
       implementation: [
         "The first milestone is a rule-based checker with a review page and a repeatable test set, including checks that wording-only edits don't raise false alarms. It stays in place as the baseline that retrieval and model checks are measured against.",
-        "Retrieval will use OpenAI embeddings alongside a keyword index. At a few hundred passages a vector database isn't needed; a plain similarity search is enough and easier to explain.",
+        "Retrieval will use OpenAI embeddings alongside a keyword index. At a few hundred passages a vector database isn't needed; a NumPy similarity search is enough and easier to explain.",
         "Development uses a made-up software product with articles across three versions, release notes, a permissions CSV, an admin guide PDF, and saved replies, so no real company content ends up in a public repository.",
       ],
       decisions: [
@@ -341,7 +341,7 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "AI support tooling",
-    techStack: ["RAG", "OpenAI API", "Embeddings", "Hybrid keyword + vector search", "LLM evaluation"],
+    techStack: ["Python", "RAG", "OpenAI API", "OpenAI embeddings", "NumPy", "Hybrid keyword + vector search", "LLM evaluation"],
     status: "in-development",
     limitation: "In development. The rule-based checker and its test set are built; retrieval, the model checker, and the review queue are still being built. The source code will be shared once the repository is public.",
     links: {},
