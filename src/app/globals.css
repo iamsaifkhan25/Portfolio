@@ -15,13 +15,6 @@
   --color-glass-bg: rgb(16 21 35 / 88%);
   --color-glass-raised: rgb(21 27 45 / 92%);
   --color-glass-border: rgb(255 255 255 / 10%);
-
-  --animate-fade-in: fade-in 0.6s ease-out both;
-
-  @keyframes fade-in {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
 }
 
 /* next/font owns the source variable on <html>; Tailwind maps it once. */
@@ -44,13 +37,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
-  --space-28: 7rem;
 
   --radius-control: 0.75rem;
   --radius-panel: 1.25rem;
-  /* Keep in sync with the existing capsule CSS and 3A transition geometry. */
-  --radius-capsule: 36px;
-  --radius-dialog: 0px;
   --radius-pill: 9999px;
   --border-separator: 1px solid var(--color-glass-border);
   --border-control: 1px solid var(--color-control);

@@ -4,9 +4,7 @@ import styles from "./ProjectShowcase.module.css";
 export default function ProjectPipeline({ pipeline }: { pipeline: Pipeline }) {
   return (
     <figure className={styles.pipeline}>
-      <figcaption>
-        From deletion request to validation
-      </figcaption>
+      <figcaption>{pipeline.title}</figcaption>
       <ol role="list" className={styles.pipelineStages}>
         {pipeline.stages.map((stage, index) => (
           <li key={stage.label}>

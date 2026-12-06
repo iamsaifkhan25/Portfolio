@@ -14,6 +14,7 @@ export interface ProjectImage {
 }
 
 export interface ProjectPipeline {
+  readonly title: string;
   readonly stages: readonly { readonly label: string; readonly detail: string }[];
   readonly results: readonly { readonly value: string; readonly label: string }[];
   readonly note: string;
@@ -252,6 +253,7 @@ export const projects: readonly Project[] = [
       source: "https://github.com/iamsaifkhan25/October-Hackerrank-Orchestrate-2026",
     },
     pipeline: {
+      title: "From deletion request to validation",
       stages: [
         { label: "Request", detail: "Read the deletion request." },
         { label: "Identity", detail: "Trace identity history." },
