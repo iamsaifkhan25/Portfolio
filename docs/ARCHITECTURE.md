@@ -10,7 +10,7 @@ src/
     layout.tsx          Shell: font, skip link, navbar, footer, default metadata
     page.tsx            Home
     projects/           Project collection
-    resume/             Experience and education, plus the PDF download
+    resume/             Resume content, plus PDF and Word downloads
     contact/            Contact details (server) + ContactForm (client)
     opengraph-image.tsx Generated social preview image
     robots.ts, sitemap.ts

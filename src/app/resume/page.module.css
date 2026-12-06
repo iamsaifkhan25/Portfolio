@@ -4,7 +4,7 @@
   min-width: 0;
 }
 
-.header, .introduction, .section, .entry, .educationRow {
+.header, .introduction, .section, .entry {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
@@ -12,11 +12,12 @@
 
 .header { gap: var(--space-6); }
 .introduction, .prose { max-width: var(--measure-reading); }
-.download { justify-self: start; min-height: var(--space-12); }
+.downloads { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-self: start; }
+.download { min-height: var(--space-12); }
 .section { gap: var(--space-6); }
 .rows { min-width: 0; }
 
-.row, .educationRow {
+.row {
   padding-block: var(--space-8);
   border-top: var(--border-separator);
 }
@@ -26,7 +27,7 @@
   gap: var(--space-4);
 }
 
-.row:last-child, .educationRow:last-child { padding-bottom: 0; }
+.row:last-child { padding-bottom: 0; }
 .entry { gap: var(--space-3); }
 .entryTitle {
   font-size: var(--type-intro-size);
@@ -44,20 +45,10 @@
   overflow-wrap: anywhere;
 }
 
-.highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  padding-left: var(--space-4);
-  list-style: disc;
-  font-size: var(--type-metadata-size);
-  line-height: var(--leading-prose);
-  color: var(--color-muted);
-}
-
-.skills {
+.bullets {
   display: grid;
-  gap: var(--space-3) var(--space-8);
+  gap: var(--space-2);
+  max-width: var(--measure-reading);
   padding-left: var(--space-6);
   list-style: disc;
 }
@@ -75,7 +66,6 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     gap: var(--space-8);
   }
-  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 64rem) {
