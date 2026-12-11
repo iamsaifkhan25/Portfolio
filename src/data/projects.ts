@@ -315,6 +315,7 @@ export const projects: readonly Project[] = [
         "Claim-by-claim verdicts: the AI check judges each claim in a reply as supported, contradicted, not addressed, conflicting, or dependent on role or plan, and must cite the passages it relied on.",
         "Status decided in code, not by the model: Still correct, Update needed with a corrected reply, or Needs review whenever evidence is missing or conflicting, or the reply leaves a role or plan open.",
         "Version-aware search across Help Centre sections, permission table rows, and PDF guide pages, filtered by release, plan, and role before anything is ranked.",
+        "Budgeted claim verifier: one OpenAI model checks each claim against quotes from the previous and current release. Code drops any quote that isn't in the source, comes from the wrong release, or doesn't name the role or plan the claim is about.",
       ],
       workflow: [
         { title: "Load the sources", detail: "Split articles by heading, permission tables by row, and PDF guides by page, tagging each passage with its release, effective date, and plan or role." },
@@ -327,6 +328,7 @@ export const projects: readonly Project[] = [
         "The app, the rule-based checker, and the tests use only Python's standard library, including a small http.server page. pypdf, sentence-transformers, and the Anthropic SDK are optional extras for PDF reading, semantic search, and the AI check.",
         "Search runs locally with no API cost: BM25 for keywords, all-MiniLM-L6-v2 embeddings on CPU with an on-disk cache, and reciprocal rank fusion to combine the two.",
         "The AI check uses Claude through the Anthropic API behind a small model interface, so another provider can be swapped in without changing retrieval, citation checks, or status rules.",
+        "Paid calls go through a spend ledger. Each request's maximum cost is reserved before it's sent, then matched to real usage. The cap covers every run, with no retries or fallback. The 10-reply pilot is capped at about $0.03.",
         "Tests run offline with no API calls: model tests replay recorded responses, and semantic search tests replay real recorded embeddings.",
         "The data is Cedarline Reports, a fictional product written for the demo: 20 Help Centre topics across versions 1.8, 1.9, and 2.0, release notes, a permissions table per release, a PDF admin guide, and 60 saved replies. No real company content is in the public repository.",
       ],
@@ -348,9 +350,9 @@ export const projects: readonly Project[] = [
       ],
     },
     category: "AI support tooling",
-    techStack: ["Python", "RAG", "BM25", "sentence-transformers", "Hybrid search (RRF)", "Anthropic API (Claude)", "pypdf", "Retrieval evaluation"],
+    techStack: ["Python", "RAG", "BM25", "sentence-transformers", "Hybrid search (RRF)", "Anthropic API (Claude)", "OpenAI API (GPT-6 Luna)", "pypdf", "Retrieval evaluation"],
     status: "in-development",
-    limitation: "In development. Search is built and benchmarked, and the rule-based and AI checkers run locally. The review queue, live evaluation of the AI check, and a public demo are still to come.",
+    limitation: "In development. Search is built and benchmarked, and the rule-based check, the AI check and the claim verifier all run locally. Live scoring of the verifier, the review queue and a public demo are still to come.",
     links: {
       source: "https://github.com/iamsaifkhan25/support-reply-checker",
     },
