@@ -132,7 +132,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "echoscape-labs",
-    order: 5,
+    order: 6,
     title: "EchoScape Labs",
     summary: "Local music shapes the motion and atmosphere of experimental 3D worlds in the browser.",
     caseStudy: {
@@ -212,9 +212,96 @@ export const projects: readonly Project[] = [
     ],
   },
   {
-    id: "ghost-data",
+    id: "orchestrate-december-2026",
     order: 3,
-    title: "HackerRank Orchestrate 2026",
+    title: "HackerRank Orchestrate December 2026",
+    subtitle: "Campaign Budget Allocation Agent",
+    summary: "Recommend which ads to fund, where to run them, and how to split a client's remaining budget, using only the records available on the decision date.",
+    caseStudy: {
+      story: [
+        "I built a Python agent for the December 2026 HackerRank Orchestrate challenge, \"Are the Campaigns Working?\"",
+        "The challenge is set at a marketing agency on budget review day. Across 30 client campaigns, the agent has to recommend which ads to fund, where to run them, and how to split the budget, while keeping a second metric such as return rate or cost per download within the client's limit.",
+        "Each plan can only use what the client could have known on the decision date. Results that are still coming in have to stay pending instead of counting as zero, and money stays unallocated when no placement can support it.",
+        "The submitted run produced 500 plans across 30 campaigns, using the challenge's synthetic performance data.",
+      ],
+      purpose: "Turn a campaign request and the records visible at its cutoff into a plan: which ads to fund, in which placements, for how much, and what to test next, within the budget, placement caps, ad limits, and the client's secondary-metric limit.",
+      features: [
+        "Budget allocation: Python computes the metrics, ranks eligible ads by the client's objective, and fills the budget within placement caps, ad limits, and shared caps. It also handles requests for indivisible ad blocks.",
+        "Creative checks: when a placement requires specific footage or copy, FFmpeg extracts frames from the video window that actually played, and a vision model's pass or fail verdict decides whether the ad can be funded there.",
+        "A/B comparisons: outcomes, cost, and secondary metrics are recomputed for each arm, and a specific creative change only gets credit when the recorded controls isolate it. For proposed tests with quotes and deadlines, Python checks cost, delivery time, and reporting time against the budget left after the rollout.",
+        "Explanations: a model drafts the rationale and creative recommendations from an evidence pack. Cited record IDs and budget figures are checked before the row is written.",
+      ],
+      workflow: [
+        { title: "Read the request", detail: "Parse the question into terms: minimum outcomes, shared caps, block booking, placement requirements, and test prices and deadlines." },
+        { title: "Retrieve at the cutoff", detail: "Count a report only if it was published by the decision date, use the latest visible snapshot, and keep null counts with a settle date as pending." },
+        { title: "Check the creative", detail: "Send frames from the played window to the vision check. An ad that fails a placement's requirement can't be funded there." },
+        { title: "Plan", detail: "Rank the fundable ads by the client's objective, fill the budget within every cap, and calculate the cost and timing of any proposed test." },
+        { title: "Compare and explain", detail: "Analyze completed A/B tests from their arm records, then have the model write the recommendations and rationale. It can't change allocations or metrics." },
+      ],
+      implementation: [
+        "Python 3.11+ using only the standard library, with the dataset read from SQLite files. FFmpeg and ffprobe extract video frames for the creative checks.",
+        "Model calls go through the OpenAI Responses API with strict JSON-schema output. GPT-5.5 runs the creative gate, and GPT-5.4 mini reads creatives and writes the explanations. Responses are cached, so a rerun reproduces the same text at no cost.",
+        "A separate evaluator recomputes every figure from the raw records at each case's cutoff. It imports only the data loader and parsers, never the planner, so an error in the agent's logic isn't repeated by the check.",
+      ],
+      decisions: [
+        "The model writes the words, not the numbers. Allocations, metrics, and test feasibility come from deterministic code. The one exception is the vision check's verdict, which decides placement eligibility in about 67 cases.",
+        "Pending isn't zero. A null count with a settle date stays pending, dashboard exports don't count as outcomes, and an ad limit applies only once it was published and in effect by the cutoff.",
+        "A comparison credits one creative element only when the test isolates it. When the arms differ in several ways, the finding compares the whole ads.",
+        "The evaluator is tested too: each run injects known errors into copies of real output rows and confirms each one is flagged while the unchanged row is not.",
+      ],
+      results: [
+        "On my own evaluator, all 500 submitted plans passed with no warnings or failures. Allocations and unallocated budget matched all 37 of the worked sample plans supplied by HackerRank, and 15 of 15 deliberately introduced errors were caught.",
+        "In one case, a JBL campaign had $150 left. One cut delivered 69 retained orders at $9.94 per order with a 6.35% return rate, below the client's 10% limit. The other cost $13.45 per retained order and failed the placement's creative requirement. The plan put the full $150 on the first.",
+        "Estimated model usage cost for the full output was $11.20 across about 4.46 million tokens, or about $0.02 per request. That estimate includes recorded usage from cached responses; the final run made 5 live API calls.",
+        "These are self-evaluated results from the repository's reports, not HackerRank's scoring. The plans use the challenge's synthetic data.",
+      ],
+    },
+    category: "Marketing budget agent",
+    techStack: ["Python", "SQLite", "FFmpeg", "OpenAI Responses API (GPT-5.5, GPT-5.4 mini)", "Evaluation harness"],
+    status: "hackathon-complete",
+    limitation: "The hackathon attempt is complete. The figures shown come from my own evaluator, not HackerRank's scoring, and use the challenge's synthetic data.",
+    links: {
+      source: "https://github.com/iamsaifkhan25/hackerrank-orchestrate-december26",
+    },
+    coverImage: {
+      src: "/projects/orchestrate-december-2026/home.webp",
+      alt: "HackerRank Orchestrate Holiday Edition event page over a snowy winter scene, describing a 24-hour hackathon to design, build, and ship an agent, with 69,336 builders registered and a December 12 at 6:00 PM IST start.",
+      width: 1600,
+      height: 784,
+      caption: "The Orchestrate Holiday Edition event page. It shows the event itself; it doesn't indicate an award or any affiliation with HackerRank or the companies whose logos appear.",
+    },
+    screenshots: [
+      {
+        src: "/projects/orchestrate-december-2026/challenge-overview.webp",
+        title: "The December-26 challenge: Are the Campaigns Working?",
+        alt: "Orchestrate challenge page marked Live now, December-26 edition, titled Are the Campaigns Working?, with options to submit through MCP or try Pair, the start of the challenge overview, and a submission countdown reading 21:29:50.",
+        width: 1230,
+        height: 802,
+        caption: "The challenge overview while the December edition was live. Empty side margins and the browser scrollbar were trimmed from this copy.",
+      },
+    ],
+    pipeline: {
+      title: "From campaign request to checked plan",
+      stages: [
+        { label: "Request", detail: "Parse the client's terms." },
+        { label: "Cutoff", detail: "Use only records visible by the decision date." },
+        { label: "Creative", detail: "Check what actually played." },
+        { label: "Plan", detail: "Fund ads within budget and caps." },
+        { label: "Explain", detail: "Write the cited rationale." },
+        { label: "Evaluate", detail: "Recompute every figure from raw records." },
+      ],
+      results: [
+        { value: "500 / 500", label: "Plans passing my evaluator" },
+        { value: "37 / 37", label: "Sample allocations matched" },
+        { value: "15 / 15", label: "Injected errors caught" },
+      ],
+      note: "Source-reported results from the repository's evaluation report. These are my evaluator's checks, not HackerRank's scoring.",
+    },
+  },
+  {
+    id: "ghost-data",
+    order: 4,
+    title: "HackerRank Orchestrate October 2026",
     subtitle: "Python-Based Data Deletion Audit Agent",
     summary: "Trace deletion requests through identity history, evidence, policy, and explicit validation limits.",
     caseStudy: {
@@ -272,7 +359,7 @@ export const projects: readonly Project[] = [
       {
         src: "/projects/ghost-data/output-csv.webp",
         title: "Source-linked candidate output",
-        alt: "HackerRank Orchestrate 2026 hackathon entry candidate CSV rows with deletion-status classifications and source-linked finding, remediation, and verification steps.",
+        alt: "HackerRank Orchestrate October 2026 hackathon entry candidate CSV rows with deletion-status classifications and source-linked finding, remediation, and verification steps.",
         width: 1600,
         height: 618,
         caption: "Candidate output, not a validated final result. INCOMPLETE describes deletion status. Excel chrome, including a profile avatar, was cropped from this public copy.",
@@ -297,7 +384,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "support-reply-checker",
-    order: 4,
+    order: 5,
     title: "Support Reply Checker",
     subtitle: "RAG-Based Saved Reply Accuracy Checker",
     summary: "Check saved support replies against versioned Help Centre articles, permission tables, and guides, with cited evidence.",
