@@ -14,7 +14,8 @@ Some projects are live, some are still in development, and a few are on hold. I'
 
 - **Open Study Deck:** A free study tool that turns notes and textbook images into summaries, explanations, outlines, and flashcards.
 - **CSS Frosting:** A visual CSS tool for experimenting with glass effects without having to adjust every property by hand.
-- **HackerRank Orchestrate 2026:** A Python-based deletion audit agent I built for a hackathon. It didn't pass every validation case, but I learned a lot from working through the problem.
+- **HackerRank Orchestrate December 2026:** A Python agent I built for the December challenge that recommends which ads to fund, where to run them, and how to split each client's remaining budget, using only the records available on the decision date.
+- **HackerRank Orchestrate October 2026:** A Python-based deletion audit agent I built for a hackathon. It didn't pass every validation case, but I learned a lot from working through the problem.
 - **Support Reply Checker:** An AI project I'm building now. It checks saved support replies against versioned Help Centre articles and permission tables, using keyword and meaning-based search to find the evidence and Claude to judge each claim.
 - **EchoScape Labs:** An experiment in making music shape interactive 3D environments. Development is currently on hold.
 
