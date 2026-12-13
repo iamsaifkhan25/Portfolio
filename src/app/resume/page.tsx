@@ -47,7 +47,7 @@ export default function ResumePage() {
       <section className={styles.section} aria-labelledby="projects-title">
         <h2 id="projects-title" className="type-section font-display-serif">Projects</h2>
         <p className={`type-body ${styles.prose}`}>
-          Support Reply Checker, HackerRank Orchestrate 2026, Open Study Deck, and CSS Frosting each have a
+          Support Reply Checker, HackerRank Orchestrate (October and December 2026), Open Study Deck, and CSS Frosting each have a
           full case study, with screenshots, decisions, and limitations, on the{" "}
           <Link href="/projects" className={styles.textLink}>Projects page</Link>.
         </p>
