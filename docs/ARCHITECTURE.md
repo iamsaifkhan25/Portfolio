@@ -39,4 +39,4 @@ tests/                  node:test suites, no extra test framework
 
 ## Images
 
-Screenshots are real captures of each project, converted to WebP (quality 90, metadata stripped) at their original 1600px width. Two were edited before publishing: CSS Frosting's generator preview has card-like placeholder details masked, and the HackerRank output CSV is cropped to remove spreadsheet chrome. Captions on the site disclose both.
+Screenshots are real captures of each project, converted to WebP (quality 90, metadata stripped), generally at 1600px wide. Some were edited before publishing: CSS Frosting's generator preview has card-like placeholder details masked, the October HackerRank output CSV is cropped to remove spreadsheet chrome, and the December HackerRank challenge page is cropped to remove empty side margins and the browser scrollbar (kept at 1230px, its cropped width, rather than upscaled). Captions on the site disclose these edits. The December event page only had a 2px browser edge line trimmed before resizing.

@@ -263,6 +263,23 @@ export const projects: readonly Project[] = [
     links: {
       source: "https://github.com/iamsaifkhan25/hackerrank-orchestrate-december26",
     },
+    coverImage: {
+      src: "/projects/orchestrate-december-2026/home.webp",
+      alt: "HackerRank Orchestrate Holiday Edition event page over a snowy winter scene, describing a 24-hour hackathon to design, build, and ship an agent, with 69,336 builders registered and a December 12 at 6:00 PM IST start.",
+      width: 1600,
+      height: 784,
+      caption: "The Orchestrate Holiday Edition event page. It shows the event itself; it doesn't indicate an award or any affiliation with HackerRank or the companies whose logos appear.",
+    },
+    screenshots: [
+      {
+        src: "/projects/orchestrate-december-2026/challenge-overview.webp",
+        title: "The December-26 challenge: Are the Campaigns Working?",
+        alt: "Orchestrate challenge page marked Live now, December-26 edition, titled Are the Campaigns Working?, with options to submit through MCP or try Pair, the start of the challenge overview, and a submission countdown reading 21:29:50.",
+        width: 1230,
+        height: 802,
+        caption: "The challenge overview while the December edition was live. Empty side margins and the browser scrollbar were trimmed from this copy.",
+      },
+    ],
     pipeline: {
       title: "From campaign request to checked plan",
       stages: [
