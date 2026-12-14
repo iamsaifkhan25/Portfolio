@@ -61,8 +61,67 @@ export const projectStatusLabels: Record<ProjectStatus, string> = {
 // Images live in public/projects/<id>/ as WebP; see docs/ARCHITECTURE.md.
 export const projects: readonly Project[] = [
   {
-    id: "open-study-deck",
+    id: "jarvis",
     order: 1,
+    title: "JARVIS",
+    subtitle: "Local-First Personal AI Assistant for Windows",
+    summary: "A personal assistant for Windows that will talk, remember and act on the PC, built around a private local memory that works offline.",
+    caseStudy: {
+      story: [
+        "JARVIS is the assistant I want on my own PC: one that remembers what I tell it, answers in the languages I actually use, and asks before it does anything that matters.",
+        "Most assistants keep your memory in someone else's cloud and act with very little friction. I wanted the opposite. Memory stays on the machine, I can see, correct and delete what it has learned, and every risky action waits for my approval.",
+        "I'm building it in reviewed milestones, from the foundation through memory, reasoning, Windows control, a desktop app, voice and beyond. Each milestone has to pass its own evidence checks before the next one starts.",
+        "The agent core and the local memory layer are built. The Claude reasoning loop, Windows control and the desktop app come next.",
+      ],
+      purpose: "Give one person a private assistant that remembers useful facts locally, finds them by keyword, meaning or related topic in English, Hindi, Hinglish and Japanese, and only acts on the PC through approved, checked steps.",
+      features: [
+        "Hybrid memory search: exact match, SQLite FTS5 keyword search, local vector search and a typed knowledge graph, combined with reciprocal rank fusion.",
+        "Multilingual and offline: a multilingual embedding model runs on the CPU through ONNX Runtime, so retrieval works with no internet and no API cost.",
+        "Memory the owner controls: facts the owner states outrank facts JARVIS infers, and each memory can be edited, pinned, kept out of the cloud or deleted, with deletion reaching every index, cache and export.",
+        "Safety built into the core: an authenticated local request boundary, approval-gated actions that can't be replayed, secret filtering and a stop command that still gets through when the event queue is full.",
+        "Encrypted backups (AES-256-GCM) that, on restore, still honour deletions and privacy settings made after the backup, plus a one-way Markdown export.",
+        "A React command-center prototype with a typed tool registry, risk levels, confirmation prompts, push-to-talk voice capture that stays in the browser, and memory, reminder, privacy and activity screens.",
+      ],
+      workflow: [
+        { title: "Learn", detail: "Rule-based extraction picks out useful facts in four languages, records where each came from, and refuses anything that looks like a secret." },
+        { title: "Store", detail: "Facts go into their own local SQLite database with a sensitivity level, a source and a confidence, kept apart from the agent's task data." },
+        { title: "Retrieve", detail: "Keyword, vector and graph channels each filter by access policy first, then their results are fused and trimmed to a size limit." },
+        { title: "Act (next)", detail: "Claude will plan with the retrieved context, but every PC action goes through typed tools, approvals and a check that it actually happened." },
+      ],
+      implementation: [
+        "The agent is Python 3.13, managed with uv and checked with Ruff and strict mypy. The web prototype is React and TypeScript on TanStack Start with Tailwind.",
+        "Memory lives in its own SQLite file with versioned migrations, WAL, secure delete and a backup copy taken before any migration, so a failed upgrade can be recovered.",
+        "Vector search uses sqlite-vec with paraphrase-multilingual-MiniLM-L12-v2 on ONNX Runtime. The model file is pinned and checked against its SHA-256 hash before every load.",
+        "The agent core has validated configuration, typed events with correlation IDs, bounded queues, task lifecycle and crash recovery, and a deterministic permission and approval policy. It was built and tested with fake tools before any real capability.",
+        "Claude is planned as the main reasoning engine behind a provider-independent interface, with every paid AI service sharing a ₹1,000 monthly ceiling. No paid API has been called during development.",
+      ],
+      decisions: [
+        "Local first: memory, search and embeddings run on the PC, and only filtered context will ever go to the cloud.",
+        "Pass bar before testing: the embedding test set and its pass mark were fixed before any model ran. multilingual-e5-small failed on Hinglish, so a different model was chosen rather than the bar lowered.",
+        "Fix the cause, not the query: the first hybrid run failed the bar because common Hindi words and Japanese endings matched almost everything. Stopword lists and a minimum-match rule fixed it, without tuning for particular queries.",
+        "Explicit over inferred: a fact the owner states always wins over one JARVIS guessed, and an inferred fact never silently replaces a confirmed one.",
+        "One milestone at a time, each closed with a written acceptance report and owner review, instead of building every feature at once.",
+      ],
+      results: [
+        "On a 40-query test set of invented facts in English, Hindi, Hinglish and Japanese, the chosen embedding model reached 0.975 hit@3 and 0.977 MRR. Hybrid search with every channel also reached 0.975 hit@3.",
+        "Hybrid retrieval runs in about 10.6 ms at the median (12.7 ms p95), fully offline on a laptop CPU.",
+        "161 automated tests pass on Windows across the agent core and the memory layer.",
+        "The test set is small and synthetic, so these numbers show the pipeline works across the four languages. They don't measure quality on real personal data yet.",
+      ],
+      futureWork: [
+        "The Claude reasoning loop with local routing, context limits and the monthly cost cap.",
+        "A narrow first set of Windows tools with approvals and checks that each action really happened, then the desktop app, local voice and wake word.",
+      ],
+    },
+    category: "AI assistant",
+    techStack: ["Python", "SQLite FTS5", "sqlite-vec", "ONNX Runtime", "Hybrid search (RRF)", "Knowledge graph", "React", "TypeScript", "TanStack Start", "Tailwind CSS", "pytest", "mypy"],
+    status: "in-development",
+    limitation: "In development, in a private repository (demo on request). The agent core and local memory are built and tested. The Claude loop, Windows control and the desktop app are still to come.",
+    links: {},
+  },
+  {
+    id: "open-study-deck",
+    order: 2,
     title: "Open Study Deck",
     summary: "Turn notes and textbook images into study cards, then keep them in a browser library.",
     caseStudy: {
@@ -132,7 +191,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "echoscape-labs",
-    order: 6,
+    order: 7,
     title: "EchoScape Labs",
     summary: "Local music shapes the motion and atmosphere of experimental 3D worlds in the browser.",
     caseStudy: {
@@ -213,7 +272,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "orchestrate-december-2026",
-    order: 3,
+    order: 4,
     title: "HackerRank Orchestrate December 2026",
     subtitle: "Campaign Budget Allocation Agent",
     summary: "Recommend which ads to fund, where to run them, and how to split a client's remaining budget, using only the records available on the decision date.",
@@ -300,7 +359,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "ghost-data",
-    order: 4,
+    order: 5,
     title: "HackerRank Orchestrate October 2026",
     subtitle: "Python-Based Data Deletion Audit Agent",
     summary: "Trace deletion requests through identity history, evidence, policy, and explicit validation limits.",
@@ -384,7 +443,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "support-reply-checker",
-    order: 5,
+    order: 6,
     title: "Support Reply Checker",
     subtitle: "RAG-Based Saved Reply Accuracy Checker",
     summary: "Check saved support replies against versioned Help Centre articles, permission tables, and guides, with cited evidence.",
@@ -446,7 +505,7 @@ export const projects: readonly Project[] = [
   },
   {
     id: "css-frosting",
-    order: 2,
+    order: 3,
     title: "CSS Frosting",
     summary: "Experiment with glass effects in a live canvas, copy the styling code, and inspect existing CSS.",
     caseStudy: {
