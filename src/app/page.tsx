@@ -9,9 +9,10 @@ const featuredIds = ["open-study-deck", "css-frosting", "echoscape-labs"];
 const featured = featuredIds
   .map((id) => projects.find((project) => project.id === id))
   .filter((project) => project !== undefined);
-const nowBuilding = [...projects]
-  .sort((a, b) => a.order - b.order)
-  .find((project) => project.status === "in-development");
+const ordered = [...projects].sort((a, b) => a.order - b.order);
+const nowBuilding = ordered.find((project) => project.status === "in-development");
+// One crystal per project: adding a project to the data adds a crystal.
+const orbit = ordered.map(({ id, title }) => ({ id, title }));
 
 const notes = [
   {
@@ -60,13 +61,13 @@ export default function Home() {
         </div>
 
         <div className={styles.visual}>
-          <HeroStage />
+          <HeroStage projects={orbit} />
           {nowBuilding ? (
             <p className={`glass-panel ${styles.now}`}>
               <span className={styles.pulse} aria-hidden="true" />
               <span>
                 <strong>Now building · {nowBuilding.title}</strong>
-                <span>Each crystal in orbit is one of my {projects.length} projects.</span>
+                <span>Each crystal in orbit is one of my {projects.length} projects. Pick one to open it.</span>
               </span>
             </p>
           ) : null}

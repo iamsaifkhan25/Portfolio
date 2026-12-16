@@ -61,6 +61,7 @@ export default function ProjectCapsule({
       <button
         type="button"
         className={styles.capsule}
+        data-project-id={project.id}
         style={{ visibility: active ? "hidden" : undefined }}
         aria-haspopup="dialog"
         aria-label={`Explore ${project.title}: ${projectStatusLabels[project.status]}`}

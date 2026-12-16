@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import ProjectDetail from "@/components/ProjectDetail";
 import type { Project } from "@/data/projects";
@@ -26,10 +26,10 @@ interface Selection {
 export function useProjectDialog() {
   const [selection, setSelection] = useState<Selection | null>(null);
 
-  function openProject(project: Project, origin: HTMLButtonElement) {
+  const openProject = useCallback((project: Project, origin: HTMLButtonElement) => {
     const rect = origin.getBoundingClientRect();
     setSelection((current) => current ?? { project, origin, rect });
-  }
+  }, []);
 
   return { selection, openProject, closeProject: () => setSelection(null) };
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Float, Lightformer, MeshTransmissionMaterial, PerformanceMonitor, RoundedBox } from "@react-three/drei";
-import { AdditiveBlending, Color, IcosahedronGeometry, NormalBlending, Vector3, type Group, type Mesh } from "three";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Environment, Float, Html, Lightformer, MeshTransmissionMaterial, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { AdditiveBlending, Color, IcosahedronGeometry, NormalBlending, Vector3, type Group, type Mesh, type MeshPhysicalMaterial, type SpriteMaterial } from "three";
 import { glowTexture } from "@/components/three/glowTexture";
 import type { Theme } from "@/lib/theme";
+import stageStyles from "./HeroStage.module.css";
 
 type Field = { color: string; opacity: number; position: [number, number, number]; size: number };
 
@@ -31,22 +32,22 @@ const palettes: Record<Theme, {
       { color: "#F59E0B", opacity: 0.5, position: [0.3, -1.9, -2.6], size: 4.6 },
       { color: "#14B8A6", opacity: 0.35, position: [2.6, 2.2, -3.4], size: 4 },
     ],
-    crystals: ["#C7D2FE", "#FDE68A", "#99F6E4", "#DDD6FE", "#FBCFE8", "#BFDBFE", "#C4B5FD"],
+    crystals: ["#C7D2FE", "#FDE68A", "#99F6E4", "#DDD6FE", "#FBCFE8", "#BFDBFE", "#C4B5FD", "#FED7AA", "#A7F3D0", "#E9D5FF"],
     blending: AdditiveBlending,
   },
   light: {
     canvas: "#EEF0F8",
     attenuation: "#E0E7FF",
     core: "#F59E0B",
-    glow: 0.28,
-    light: 3,
+    glow: 0.22,
+    light: 2,
     fields: [
       { color: "#818CF8", opacity: 0.55, position: [-2.4, 1.3, -3], size: 7.5 },
       { color: "#C4B5FD", opacity: 0.6, position: [2.3, -1.1, -3.2], size: 7 },
       { color: "#FCD34D", opacity: 0.55, position: [0.3, -1.9, -2.6], size: 4.6 },
       { color: "#5EEAD4", opacity: 0.35, position: [2.6, 2.2, -3.4], size: 4 },
     ],
-    crystals: ["#A5B4FC", "#FCD34D", "#5EEAD4", "#C4B5FD", "#F9A8D4", "#93C5FD", "#A78BFA"],
+    crystals: ["#A5B4FC", "#FCD34D", "#5EEAD4", "#C4B5FD", "#F9A8D4", "#93C5FD", "#A78BFA", "#FDBA74", "#6EE7B7", "#D8B4FE"],
     blending: NormalBlending,
   },
 };
@@ -140,7 +141,7 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
         />
       </mesh>
       <mesh>
-        <sphereGeometry args={[theme === "light" ? 0.13 : 0.17, 48, 48]} />
+        <sphereGeometry args={[theme === "light" ? 0.1 : 0.17, 48, 48]} />
         <meshBasicMaterial color={palette.core} toneMapped={false} />
       </mesh>
       <sprite scale={1.5}>
@@ -151,29 +152,102 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
   );
 }
 
-// Seven crystals, one per project, on a tilted orbit around the orb.
-function Crystals({ theme }: { theme: Theme }) {
-  const palette = palettes[theme];
-  const ring = useRef<Group>(null);
-  const items = useRef<(Mesh | null)[]>([]);
+export type OrbitProject = { id: string; title: string };
 
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    items.current.forEach((mesh, i) => {
-      if (!mesh) return;
-      const angle = (i / palette.crystals.length) * Math.PI * 2 + t * 0.2;
+type CrystalLabel = { id: string; hint: string } | null;
+
+const baseSpeed = 0.2;
+
+// One crystal per project on a tilted orbit around the orb. Crystals glow,
+// grow and show their name on hover, tap or keyboard focus; the orbit eases
+// to a crawl while the pointer is over the scene and stops on a crystal so
+// it is easy to hit. Mouse and pen open a project on click. Touch takes two
+// taps: the first shows the name, the second opens it.
+function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpen, labels }: {
+  theme: Theme;
+  projects: readonly OrbitProject[];
+  still: boolean;
+  focusedId: string | null;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  onOpen: (id: string) => void;
+  labels: RefObject<HTMLDivElement | null>;
+}) {
+  const palette = palettes[theme];
+  const crystals = useRef<(Group | null)[]>([]);
+  const materials = useRef<(MeshPhysicalMaterial | null)[]>([]);
+  const halos = useRef<(SpriteMaterial | null)[]>([]);
+  const phase = useRef(0);
+  const speed = useRef(1);
+  const near = useRef(false);
+  const pointerType = useRef("mouse");
+  const [hovered, setHovered] = useState<string | null>(null);
+  const glow = useMemo(() => glowTexture(), []);
+  const { gl, invalidate } = useThree();
+
+  const highlighted = hovered ?? selected ?? focusedId;
+  const label: CrystalLabel = hovered
+    ? { id: hovered, hint: "Open project" }
+    : selected
+      ? { id: selected, hint: "Tap again to open" }
+      : null;
+  // Fewer, larger crystals read best; past eight they shrink to keep the ring clear.
+  const size = Math.sqrt(8 / Math.max(projects.length, 8));
+
+  // The orbit slows while the pointer is anywhere over the scene.
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const enter = (event: PointerEvent) => { if (event.pointerType !== "touch") near.current = true; };
+    const leave = () => { near.current = false; };
+    canvas.addEventListener("pointerenter", enter);
+    canvas.addEventListener("pointerleave", leave);
+    return () => {
+      canvas.removeEventListener("pointerenter", enter);
+      canvas.removeEventListener("pointerleave", leave);
+      canvas.style.cursor = "";
+    };
+  }, [gl]);
+
+  // A still scene only draws on demand, so redraw when the highlight moves.
+  useEffect(() => { invalidate(); }, [highlighted, invalidate]);
+
+  useFrame((_, delta) => {
+    const ease = still ? 1 : Math.min(1, delta * 6);
+    const target = still || highlighted ? 0 : near.current ? 0.3 : 1;
+    speed.current += (target - speed.current) * Math.min(1, delta * 3);
+    phase.current += delta * baseSpeed * speed.current;
+    const spin = still ? 0 : delta * (0.25 + 0.75 * speed.current);
+
+    crystals.current.forEach((crystal, i) => {
+      if (!crystal) return;
+      const angle = (i / projects.length) * Math.PI * 2 + phase.current;
       const radius = 2.05 + (i % 2) * 0.14;
-      mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(angle * 2) * 0.15);
-      mesh.rotation.set(t * (0.3 + i * 0.07), t * (0.25 + i * 0.05), 0);
+      crystal.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(angle * 2) * 0.15);
+      const lit = projects[i]?.id === highlighted;
+      const scale = crystal.scale.x + ((lit ? 1.5 : 1) * size - crystal.scale.x) * ease;
+      crystal.scale.setScalar(scale);
+      const body = crystal.children[0];
+      if (body) {
+        body.rotation.x += spin * (0.3 + i * 0.07);
+        body.rotation.y += spin * (0.25 + i * 0.05);
+      }
+      const material = materials.current[i];
+      if (material) material.emissiveIntensity += ((lit ? 1.3 : 0) - material.emissiveIntensity) * ease;
+      const halo = halos.current[i];
+      if (halo) halo.opacity += ((lit ? 1 : 0) - halo.opacity) * ease;
     });
   });
 
   return (
-    <group ref={ring} rotation={[1.12, 0, -0.38]}>
-      {palette.crystals.map((color, i) => {
+    <group rotation={[1.12, 0, -0.38]}>
+      {projects.map((project, i) => {
+        const color = palette.crystals[i % palette.crystals.length];
         const material = (
           <meshPhysicalMaterial
+            ref={(m: MeshPhysicalMaterial | null) => { materials.current[i] = m; }}
             color={color}
+            emissive={color}
+            emissiveIntensity={0}
             transmission={1}
             thickness={0.5}
             roughness={0.08}
@@ -183,16 +257,68 @@ function Crystals({ theme }: { theme: Theme }) {
             envMapIntensity={1.6}
           />
         );
-        const place = (mesh: Mesh | null) => { items.current[i] = mesh; };
-        return i === 3 ? (
-          <mesh key={color} ref={place}>
-            <icosahedronGeometry args={[0.24, 1]} />
-            {material}
-          </mesh>
-        ) : (
-          <RoundedBox key={color} ref={place} args={[0.26, 0.26, 0.26]} radius={0.06} smoothness={4}>
-            {material}
-          </RoundedBox>
+        const shown = label?.id === project.id ? label : null;
+        return (
+          <group
+            key={project.id}
+            ref={(g: Group | null) => { crystals.current[i] = g; }}
+            onPointerDown={(event: ThreeEvent<PointerEvent>) => { pointerType.current = event.pointerType; }}
+            onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+              if (event.pointerType === "touch") return;
+              event.stopPropagation();
+              (event.nativeEvent.target as HTMLElement).style.cursor = "pointer";
+              setHovered(project.id);
+            }}
+            onPointerOut={(event: ThreeEvent<PointerEvent>) => {
+              if (event.pointerType === "touch") return;
+              (event.nativeEvent.target as HTMLElement).style.cursor = "";
+              setHovered((current) => (current === project.id ? null : current));
+            }}
+            onClick={(event: ThreeEvent<MouseEvent>) => {
+              event.stopPropagation();
+              if (pointerType.current === "touch" && selected !== project.id) {
+                onSelect(project.id);
+                return;
+              }
+              onSelect(null);
+              onOpen(project.id);
+            }}
+          >
+            {i % 4 === 3 ? (
+              <mesh>
+                <icosahedronGeometry args={[0.24, 1]} />
+                {material}
+              </mesh>
+            ) : (
+              <RoundedBox args={[0.26, 0.26, 0.26]} radius={0.06} smoothness={4}>
+                {material}
+              </RoundedBox>
+            )}
+            {/* A larger invisible sphere makes the small crystals easier to hit. */}
+            <mesh>
+              <sphereGeometry args={[0.42, 12, 12]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+            <sprite scale={1.3} raycast={() => null}>
+              <spriteMaterial
+                ref={(m: SpriteMaterial | null) => { halos.current[i] = m; }}
+                map={glow}
+                color={color}
+                blending={palette.blending}
+                transparent
+                opacity={0}
+                depthWrite={false}
+              />
+            </sprite>
+            {shown ? (
+              <Html center portal={labels as RefObject<HTMLElement>} pointerEvents="none" zIndexRange={[30, 0]}>
+                <span className={stageStyles.crystalLabel}>
+                  <strong>{project.title}</strong>
+                  <span>{shown.hint}</span>
+                </span>
+              </Html>
+            ) : null}
+          </group>
         );
       })}
     </group>
@@ -235,13 +361,18 @@ function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean })
   return null;
 }
 
-export default function HeroScene({ theme, active, still, onReady }: {
+export default function HeroScene({ theme, active, still, onReady, projects, focusedId, onOpen, labels }: {
   theme: Theme;
   active: boolean;
   still: boolean;
   onReady: () => void;
+  projects: readonly OrbitProject[];
+  focusedId: string | null;
+  onOpen: (id: string) => void;
+  labels: RefObject<HTMLDivElement | null>;
 }) {
   const [lowPower, setLowPower] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -260,6 +391,7 @@ export default function HeroScene({ theme, active, still, onReady }: {
       frameloop={!active ? "never" : still ? "demand" : "always"}
       camera={{ position: [0, 0, 9], fov: 35 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      onPointerMissed={() => setSelected(null)}
     >
       <PerformanceMonitor onDecline={() => setLowPower(true)} />
       <Studio core={palettes[theme].core} />
@@ -267,7 +399,16 @@ export default function HeroScene({ theme, active, still, onReady }: {
       <Float speed={still ? 0 : 1.3} rotationIntensity={0.2} floatIntensity={0.55}>
         <Orb theme={theme} pointer={pointer} lowPower={lowPower} still={still} />
       </Float>
-      <Crystals theme={theme} />
+      <Crystals
+        theme={theme}
+        projects={projects}
+        still={still}
+        focusedId={focusedId}
+        selected={selected}
+        onSelect={setSelected}
+        onOpen={onOpen}
+        labels={labels}
+      />
       <FirstFrame onReady={onReady} still={still} />
     </Canvas>
   );
