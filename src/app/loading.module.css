@@ -1,0 +1,28 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.page > span,
+.card {
+  display: block;
+  border-radius: var(--radius-control);
+}
+
+.eyebrow { width: 8rem; height: 0.875rem; }
+.title { width: min(32rem, 90%); height: 3rem; margin-bottom: var(--space-2); }
+.line { width: min(40rem, 100%); height: 1rem; }
+.short { width: min(26rem, 70%); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.card {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-panel);
+}

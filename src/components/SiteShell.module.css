@@ -4,6 +4,36 @@
   width: calc(100% - 2rem);
   max-width: 72rem;
   margin-inline: auto;
+  /* The sticky header around it lets clicks through its empty edges. */
+  pointer-events: auto;
+  transition: max-width 450ms var(--ease-out-soft);
+}
+
+.masthead {
+  transition:
+    padding 450ms var(--ease-out-soft),
+    background-color 450ms ease,
+    border-color 450ms ease,
+    box-shadow 450ms ease;
+}
+
+/* Scrolled: a narrower, quieter pill that lets the page show through. */
+.nav[data-scrolled] .masthead {
+  padding-block: var(--space-1);
+  border-color: color-mix(in srgb, var(--color-glass-border) 50%, transparent);
+  background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
+  box-shadow: 0 8px 24px -16px rgb(0 0 0 / 45%);
+}
+
+.nav[data-scrolled] .identity,
+.nav[data-scrolled] .navLink {
+  min-height: 2.5rem;
+}
+
+.nav[data-scrolled] .themeToggle,
+.nav[data-scrolled] .menuTrigger {
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .masthead {
@@ -259,6 +289,18 @@
 @media (min-width: 48rem) {
   .masthead {
     padding-left: var(--space-6);
+  }
+
+  .nav[data-scrolled] {
+    max-width: 44rem;
+  }
+
+  .nav[data-scrolled] .masthead {
+    padding-left: var(--space-4);
+  }
+
+  .nav[data-scrolled] .navLink {
+    padding-inline: var(--space-3);
   }
 
   .desktopLinks {

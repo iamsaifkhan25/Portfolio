@@ -112,6 +112,11 @@
   --measure-reading: 66ch;
 }
 
+html {
+  /* Anchored jumps land below the pinned header. */
+  scroll-padding-top: 5.5rem;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -307,6 +312,29 @@ select:focus-visible,
   top: var(--space-4);
 }
 
+/*
+ * Shared loading skeleton. Anything that arrives late (a 3D scene, an image,
+ * a route) holds its space with this shimmer instead of drawing half-done.
+ */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-primary) 10%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -315,5 +343,10 @@ select:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* A still skeleton reads as loading without the moving sheen. */
+  .skeleton::after {
+    display: none;
   }
 }

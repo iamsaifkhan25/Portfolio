@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Environment, Float, Html, Lightformer, MeshTransmissionMaterial, PerformanceMonitor, RoundedBox } from "@react-three/drei";
 import { AdditiveBlending, Color, IcosahedronGeometry, NormalBlending, Vector3, type Group, type Mesh, type MeshPhysicalMaterial, type SpriteMaterial } from "three";
@@ -108,8 +108,10 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
     if (glass.current) glass.current.rotation.y += delta * 0.16;
     const g = group.current;
     if (!g || !pointer.current) return;
-    g.rotation.y += (pointer.current.x * 0.45 - g.rotation.y) * 0.05;
-    g.rotation.x += (pointer.current.y * 0.3 - g.rotation.x) * 0.05;
+    // Time-based easing: the follow stays smooth at any frame rate.
+    const follow = 1 - Math.exp(-3 * Math.min(delta, 0.1));
+    g.rotation.y += (pointer.current.x * 0.45 - g.rotation.y) * follow;
+    g.rotation.x += (pointer.current.y * 0.3 - g.rotation.x) * follow;
   });
 
   return (
@@ -117,9 +119,9 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
       <mesh ref={glass} geometry={geometry}>
         <MeshTransmissionMaterial
           background={background}
-          backside={!lowPower}
+          backside
           backsideThickness={0.35}
-          samples={lowPower ? 4 : 10}
+          samples={8}
           resolution={lowPower ? 256 : 768}
           transmission={1}
           roughness={0.04}
@@ -154,20 +156,28 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
 
 export type OrbitProject = { id: string; title: string };
 
+/** Where a crystal is on screen, so the project dialog can grow out of it. */
+export type CrystalSpot = { x: number; y: number; size: number; color: string };
+export type CrystalLocator = (id: string) => CrystalSpot | null;
+
 type CrystalLabel = { id: string; hint: string } | null;
 
 const baseSpeed = 0.2;
+// Only each crystal's invisible hit sphere is tested against the pointer.
+const noRaycast = () => null;
 
 // One crystal per project on a tilted orbit around the orb. Crystals glow,
 // grow and show their name on hover, tap or keyboard focus; the orbit eases
 // to a crawl while the pointer is over the scene and stops on a crystal so
 // it is easy to hit. Mouse and pen open a project on click. Touch takes two
 // taps: the first shows the name, the second opens it.
-function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpen, labels }: {
+function Crystals({ theme, projects, still, focusedId, openId, onLocator, selected, onSelect, onOpen, labels }: {
   theme: Theme;
   projects: readonly OrbitProject[];
   still: boolean;
   focusedId: string | null;
+  openId: string | null;
+  onLocator: (locate: CrystalLocator) => void;
   selected: string | null;
   onSelect: (id: string | null) => void;
   onOpen: (id: string) => void;
@@ -183,10 +193,12 @@ function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpe
   const pointerType = useRef("mouse");
   const [hovered, setHovered] = useState<string | null>(null);
   const glow = useMemo(() => glowTexture(), []);
-  const { gl, invalidate } = useThree();
+  const { gl, invalidate, camera } = useThree();
 
   const highlighted = hovered ?? selected ?? focusedId;
-  const label: CrystalLabel = hovered
+  const label: CrystalLabel = openId
+    ? null
+    : hovered
     ? { id: hovered, hint: "Open project" }
     : selected
       ? { id: selected, hint: "Tap again to open" }
@@ -198,22 +210,44 @@ function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpe
   useEffect(() => {
     const canvas = gl.domElement;
     const enter = (event: PointerEvent) => { if (event.pointerType !== "touch") near.current = true; };
-    const leave = () => { near.current = false; };
+    // Fast exits can skip the crystal's own pointer-out; clear hover here too.
+    const leave = () => { near.current = false; setHovered(null); canvas.style.cursor = ""; };
     canvas.addEventListener("pointerenter", enter);
     canvas.addEventListener("pointerleave", leave);
+    window.addEventListener("blur", leave);
     return () => {
       canvas.removeEventListener("pointerenter", enter);
       canvas.removeEventListener("pointerleave", leave);
+      window.removeEventListener("blur", leave);
       canvas.style.cursor = "";
     };
   }, [gl]);
 
   // A still scene only draws on demand, so redraw when the highlight moves.
-  useEffect(() => { invalidate(); }, [highlighted, invalidate]);
+  useEffect(() => { invalidate(); }, [highlighted, openId, invalidate]);
+
+  // Projects a crystal's centre onto the page.
+  const locate = useCallback<CrystalLocator>((id) => {
+    const index = projects.findIndex((project) => project.id === id);
+    const crystal = crystals.current[index];
+    if (!crystal) return null;
+    const point = crystal.getWorldPosition(new Vector3()).project(camera);
+    const bounds = gl.domElement.getBoundingClientRect();
+    return {
+      x: bounds.left + ((point.x + 1) / 2) * bounds.width,
+      y: bounds.top + ((1 - point.y) / 2) * bounds.height,
+      size: Math.max(44, Math.min(72, bounds.height * 0.085)),
+      color: palette.crystals[index % palette.crystals.length],
+    };
+  }, [projects, camera, gl, palette]);
+
+  useEffect(() => { onLocator(locate); }, [locate, onLocator]);
 
   useFrame((_, delta) => {
     const ease = still ? 1 : Math.min(1, delta * 6);
-    const target = still || highlighted ? 0 : near.current ? 0.3 : 1;
+    // The orbit stops on a highlighted crystal, and while a project is open so
+    // the dialog shrinks back into the same spot.
+    const target = still || highlighted || openId ? 0 : near.current ? 0.3 : 1;
     speed.current += (target - speed.current) * Math.min(1, delta * 3);
     phase.current += delta * baseSpeed * speed.current;
     const spin = still ? 0 : delta * (0.25 + 0.75 * speed.current);
@@ -224,7 +258,9 @@ function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpe
       const radius = 2.05 + (i % 2) * 0.14;
       crystal.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(angle * 2) * 0.15);
       const lit = projects[i]?.id === highlighted;
-      const scale = crystal.scale.x + ((lit ? 1.5 : 1) * size - crystal.scale.x) * ease;
+      // The open project's crystal has become the dialog; it grows back on close.
+      const open = projects[i]?.id === openId;
+      const scale = crystal.scale.x + ((open ? 0 : lit ? 1.5 : 1) * size - crystal.scale.x) * ease;
       crystal.scale.setScalar(scale);
       const body = crystal.children[0];
       if (body) {
@@ -276,21 +312,23 @@ function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpe
             }}
             onClick={(event: ThreeEvent<MouseEvent>) => {
               event.stopPropagation();
+              (event.nativeEvent.target as HTMLElement).style.cursor = "";
               if (pointerType.current === "touch" && selected !== project.id) {
                 onSelect(project.id);
                 return;
               }
               onSelect(null);
+              setHovered(null);
               onOpen(project.id);
             }}
           >
             {i % 4 === 3 ? (
-              <mesh>
+              <mesh raycast={noRaycast}>
                 <icosahedronGeometry args={[0.24, 1]} />
                 {material}
               </mesh>
             ) : (
-              <RoundedBox args={[0.26, 0.26, 0.26]} radius={0.06} smoothness={4}>
+              <RoundedBox args={[0.26, 0.26, 0.26]} radius={0.06} smoothness={4} raycast={noRaycast}>
                 {material}
               </RoundedBox>
             )}
@@ -299,7 +337,7 @@ function Crystals({ theme, projects, still, focusedId, selected, onSelect, onOpe
               <sphereGeometry args={[0.42, 12, 12]} />
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
-            <sprite scale={1.3} raycast={() => null}>
+            <sprite scale={1.3} raycast={noRaycast}>
               <spriteMaterial
                 ref={(m: SpriteMaterial | null) => { halos.current[i] = m; }}
                 map={glow}
@@ -361,13 +399,15 @@ function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean })
   return null;
 }
 
-export default function HeroScene({ theme, active, still, onReady, projects, focusedId, onOpen, labels }: {
+export default function HeroScene({ theme, active, still, onReady, projects, focusedId, openId, onLocator, onOpen, labels }: {
   theme: Theme;
   active: boolean;
   still: boolean;
   onReady: () => void;
   projects: readonly OrbitProject[];
   focusedId: string | null;
+  openId: string | null;
+  onLocator: (locate: CrystalLocator) => void;
   onOpen: (id: string) => void;
   labels: RefObject<HTMLDivElement | null>;
 }) {
@@ -378,11 +418,22 @@ export default function HeroScene({ theme, active, still, onReady, projects, foc
   useEffect(() => {
     if (still) return;
     const move = (event: PointerEvent) => {
-      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1;
+      if (event.pointerType === "touch") return;
+      pointer.current.x = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
+      pointer.current.y = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
     };
+    // A pointer that leaves the window fast reports no final position:
+    // ease the orb back to centre instead of holding its last tilt.
+    const recentre = () => { pointer.current.x = 0; pointer.current.y = 0; };
+    const out = (event: PointerEvent) => { if (!event.relatedTarget) recentre(); };
     window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
+    document.addEventListener("pointerout", out);
+    window.addEventListener("blur", recentre);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerout", out);
+      window.removeEventListener("blur", recentre);
+    };
   }, [still]);
 
   return (
@@ -404,6 +455,8 @@ export default function HeroScene({ theme, active, still, onReady, projects, foc
         projects={projects}
         still={still}
         focusedId={focusedId}
+        openId={openId}
+        onLocator={onLocator}
         selected={selected}
         onSelect={setSelected}
         onOpen={onOpen}

@@ -11,6 +11,8 @@
   gap: 1.5rem;
 }
 .featuredGrid .tilt { min-height: 27rem; }
+.featured { display: grid; gap: 0.5rem; min-width: 0; }
+.featuredHint { display: none; }
 .statusGroup, .projectRow { display: contents; }
 .groupHeading { display: none; }
 
@@ -96,28 +98,6 @@
   transform: translateZ(46px) scale(0.958);
 }
 
-.previewImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* Overscan the real screenshot at its native ratio, then crop the lower edge. */
-  min-width: 140%;
-  max-width: none;
-}
-
-.typographicCover {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem 2rem;
-  font-size: 0.875rem;
-  color: var(--color-indigo);
-}
-
-.coverNumber { font-size: 5rem; font-weight: 300; letter-spacing: -0.07em; opacity: 0.3; }
-
 .capsuleInfo {
   position: relative;
   display: flex;
@@ -182,7 +162,6 @@
   .capsuleSlot[data-wide] .tilt { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; min-height: 0; gap: 0.5rem; }
   .capsuleSlot[data-wide] .capsuleInfo { padding: 1.5rem 1.75rem; }
   .capsuleSlot[data-wide] .capsuleTitle { font-size: clamp(1.75rem, 3vw, 2.25rem); }
-  .capsuleSlot[data-wide] .previewImage { width: 100%; height: 100%; min-width: 100%; object-fit: cover; object-position: top; }
 }
 
 /* Covers drawn in 3D: the canvas fills the frame over a CSS poster. */
@@ -191,6 +170,8 @@
 .coverStage[data-ready="true"] .coverCanvas { opacity: 1; }
 .coverPoster { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 500ms ease; }
 .coverStage[data-ready="true"] .coverPoster { opacity: 0; }
+.coverSkeleton { position: absolute; inset: 0; transition: opacity 500ms ease; }
+.coverStage[data-ready="true"] .coverSkeleton { opacity: 0; }
 .coverPosterOrb {
   width: 34%;
   aspect-ratio: 1;
@@ -320,6 +301,30 @@
   .swipeRow:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 12px; }
   .tilt { min-height: 26rem; }
   .capsuleTitle { font-size: 1.5rem; }
+  /* Home's selected work: one swipeable row, with the next card peeking in. */
+  .featuredHint { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--color-accent); }
+  .featuredGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    /* Bleed to the screen edges, with room below, so card shadows and focus
+       rings are never clipped into a visible box. */
+    padding: 0.5rem 1rem 2.5rem;
+    margin: -0.5rem -1rem -2rem;
+  }
+  .featuredGrid::-webkit-scrollbar { display: none; }
+  @media (width >= 40rem) {
+    /* Matches the page's wider gutter from the sm breakpoint. */
+    .featuredGrid { padding-inline: 1.5rem; margin-inline: -1.5rem; scroll-padding-inline: 1.5rem; }
+  }
+  .featuredGrid .capsuleSlot { display: flex; scroll-snap-align: start; }
+  .featuredGrid .tilt { min-height: 24rem; }
   .detail { gap: var(--space-12); padding: var(--space-8) max(1.25rem, env(safe-area-inset-left)) var(--space-12) max(1.25rem, env(safe-area-inset-right)); }
   .storyGrid { gap: var(--space-12); }
   .pipelineStages, .pipelineResults { grid-template-columns: minmax(0, 1fr); }

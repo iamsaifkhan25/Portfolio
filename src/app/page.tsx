@@ -11,8 +11,6 @@ const featured = featuredIds
   .filter((project) => project !== undefined);
 const ordered = [...projects].sort((a, b) => a.order - b.order);
 const nowBuilding = ordered.find((project) => project.status === "in-development");
-// One crystal per project: adding a project to the data adds a crystal.
-const orbit = ordered.map(({ id, title }) => ({ id, title }));
 
 const notes = [
   {
@@ -61,7 +59,8 @@ export default function Home() {
         </div>
 
         <div className={styles.visual}>
-          <HeroStage projects={orbit} />
+          {/* One crystal per project: adding a project to the data adds a crystal. */}
+          <HeroStage projects={ordered} />
           {nowBuilding ? (
             <p className={`glass-panel ${styles.now}`}>
               <span className={styles.pulse} aria-hidden="true" />

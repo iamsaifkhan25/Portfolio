@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, type PointerEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
-import ProjectCover, { hasCoverScene } from "@/components/covers/ProjectCover";
+import ProjectCover from "@/components/covers/ProjectCover";
 import { projectStatusLabels, type Project } from "@/data/projects";
 import styles from "./ProjectShowcase.module.css";
 
@@ -54,8 +53,6 @@ export default function ProjectCapsule({
     element.style.setProperty("--glare", "1");
   }
 
-  const cover = project.coverImage;
-
   return (
     <article className={styles.capsuleSlot} data-world={world || undefined} data-wide={wide || undefined}>
       <button
@@ -67,7 +64,7 @@ export default function ProjectCapsule({
         aria-label={`Explore ${project.title}: ${projectStatusLabels[project.status]}`}
         aria-describedby={`${project.id}-summary`}
         onPointerDown={(event) => {
-          const row = event.currentTarget.closest<HTMLElement>(`.${styles.projectRow}`);
+          const row = event.currentTarget.closest<HTMLElement>(`.${styles.projectRow}, [data-swipe-row]`);
           gesture.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false, row, scrollLeft: row?.scrollLeft ?? 0, scrollY: window.scrollY };
         }}
         onPointerMove={tilt}
@@ -85,24 +82,8 @@ export default function ProjectCapsule({
         <span className={styles.tilt}>
           <span className={styles.glassLayer} aria-hidden="true" />
           <span className={styles.preview}>
-            {cover ? (
-              <Image
-                src={cover.src}
-                alt={cover.alt}
-                width={cover.width}
-                height={cover.height}
-                sizes={wide ? "(max-width: 767px) 100vw, 640px" : "(max-width: 767px) 100vw, 480px"}
-                loading={project.order <= 3 ? "eager" : "lazy"}
-                className={styles.previewImage}
-              />
-            ) : hasCoverScene(project.id) ? (
-              <ProjectCover projectId={project.id} />
-            ) : (
-              <span className={styles.typographicCover} aria-hidden="true">
-                <span className={styles.coverNumber}>{String(project.order).padStart(2, "0")}</span>
-                <span>{project.category}</span>
-              </span>
-            )}
+            {/* Cards show a 3D scene only; screenshots load when the project opens. */}
+            <ProjectCover projectId={project.id} />
           </span>
           <span className={styles.capsuleInfo}>
             {world ? <span className={styles.worldBadge}>Sound into worlds</span> : null}

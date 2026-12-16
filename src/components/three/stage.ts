@@ -38,16 +38,22 @@ function canUseWebGL() {
   return webglSupport;
 }
 
+export type WebGLState = "pending" | "ready" | "unsupported";
+
 /**
- * True once the page is idle and WebGL is available, so the 3D bundle never
- * competes with the first paint of the text and images.
+ * "ready" once the page is idle and WebGL is available, so the 3D bundle never
+ * competes with the first paint of the text and images. "pending" until then
+ * (show a skeleton); "unsupported" means keep the static fallback for good.
  */
-export function useDeferredWebGL() {
-  const [ready, setReady] = useState(false);
+export function useDeferredWebGL(): WebGLState {
+  const [state, setState] = useState<WebGLState>("pending");
 
   useEffect(() => {
-    if (!canUseWebGL()) return;
-    const start = () => setReady(true);
+    if (!canUseWebGL()) {
+      const id = setTimeout(() => setState("unsupported"), 0);
+      return () => clearTimeout(id);
+    }
+    const start = () => setState("ready");
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(start, { timeout: 1500 });
       return () => window.cancelIdleCallback(id);
@@ -56,7 +62,7 @@ export function useDeferredWebGL() {
     return () => clearTimeout(id);
   }, []);
 
-  return ready;
+  return state;
 }
 
 /** Whether the element is near the viewport; scenes stop rendering when it is not. */

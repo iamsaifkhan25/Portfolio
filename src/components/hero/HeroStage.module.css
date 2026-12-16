@@ -76,6 +76,24 @@
   from { opacity: 0; transform: translateY(calc(-50% - 1.35rem)); }
 }
 
+/* Invisible stand-in placed over a crystal when its project opens. The
+   dialog's snapshot copies it, so the dialog appears to swell out of a
+   glowing orb in the crystal's colour and shrink back into it. */
+.crystalProxy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 90%) 0 10%, transparent 30%),
+    radial-gradient(circle, var(--crystal, var(--color-accent-fill)) 0 38%, color-mix(in srgb, var(--crystal, var(--color-accent-fill)) 35%, transparent) 62%, transparent 72%);
+  box-shadow: 0 0 40px var(--crystal, var(--color-accent-fill));
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* One ordinary link per crystal for keyboard and screen reader users. Hidden
    until focused, then shown as a pill under the orb while its crystal glows. */
 .orbitLinks ul {
@@ -138,6 +156,15 @@
   -webkit-backdrop-filter: blur(6px) saturate(180%);
   backdrop-filter: blur(6px) saturate(180%);
   animation: float 7s ease-in-out infinite;
+}
+
+/* While the scene loads the orb is a plain skeleton disc. */
+.posterOrb:global(.skeleton) {
+  border-radius: 50%;
+  border-color: var(--color-glass-border);
+  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+  box-shadow: none;
+  animation: none;
 }
 
 @keyframes float {

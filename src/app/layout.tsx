@@ -86,9 +86,11 @@ export default function RootLayout({
 
         <BackgroundOrbs />
 
-        <div className="w-full pt-4">
+        {/* Stays with the reader: pinned to the top, it slims down once the
+            page scrolls so every page is one tap away. */}
+        <header className="sticky -top-2 z-50 w-full pt-4 pointer-events-none">
           <Navbar />
-        </div>
+        </header>
 
         <main
           id="main-content"

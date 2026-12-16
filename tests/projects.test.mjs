@@ -27,3 +27,14 @@ test("every image exists in public/ and has alt text and dimensions", () => {
     }
   }
 });
+
+test("every video exists in public/ and has a description and dimensions", () => {
+  for (const project of projects) {
+    for (const video of project.videos ?? []) {
+      assert.ok(fileExists(`public${video.src}`), `missing public${video.src}`);
+      if (video.poster) assert.ok(fileExists(`public${video.poster}`), `missing public${video.poster}`);
+      assert.ok(video.alt.trim(), `${video.src} alt`);
+      assert.ok(video.width > 0 && video.height > 0, `${video.src} size`);
+    }
+  }
+});
