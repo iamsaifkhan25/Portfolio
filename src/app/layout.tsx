@@ -23,7 +23,7 @@ const instrumentSerif = Instrument_Serif({
 
 const title = "Saif Khan | I build things I'm curious about.";
 const description =
-  "Web tools, interactive experiences, little experiments, and sometimes entire game worlds.";
+  "Web tools, interactive experiences, and little experiments.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -88,7 +88,7 @@ export default async function Image() {
             maxWidth: 900,
           }}
         >
-          Web tools, interactive experiences, little experiments, and sometimes entire game worlds.
+          Web tools, interactive experiences, and little experiments.
         </div>
       </div>
     ),

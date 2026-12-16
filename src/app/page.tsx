@@ -45,7 +45,7 @@ export default function Home() {
             I build things I&apos;m <em className="accent-serif">curious</em> about.
           </h1>
           <p className={`type-intro ${styles.lead}`}>
-            Web tools, interactive experiences, little experiments, and sometimes entire game worlds.
+            Web tools, interactive experiences, and little experiments.
           </p>
           <div className={styles.actions}>
             <Link href="/projects" className="glass-btn-primary">
