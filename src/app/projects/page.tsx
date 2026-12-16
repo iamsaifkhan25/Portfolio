@@ -15,7 +15,7 @@ export default function ProjectsPage() {
   return (
     <div className={styles.page}>
       <header className={styles.introduction}>
-        <h1 className="type-page-title font-display-serif">Projects</h1>
+        <h1 className="type-page-title">Projects</h1>
         <p className="type-intro">
           Tools, experiments, and an AI project I&apos;m building now. Each one has given me
           something different to work through, and there&apos;s still more to learn.

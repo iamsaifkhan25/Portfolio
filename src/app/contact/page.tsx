@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <div className={styles.page}>
       <header className={styles.introduction}>
-        <h1 className="type-page-title font-display-serif">Get in Touch</h1>
+        <h1 className="type-page-title">Get in Touch</h1>
         <p className="type-intro">
           Collaborate on a project, chat about agentic AI workflows, or say hello.
         </p>
@@ -20,7 +20,7 @@ export default function ContactPage() {
 
       <div className={styles.layout}>
         <section aria-labelledby="contact-details-title" className={styles.details}>
-          <h2 id="contact-details-title" className="type-section font-display-serif">Contact Details</h2>
+          <h2 id="contact-details-title" className="type-section">Contact Details</h2>
           <div className={`type-body ${styles.personalNote}`}>
             <p>I build web tools and interactive projects, and use AI workflows to explore ideas as I go.</p>
             <p>If you have a collaboration in mind or a professional opportunity to discuss, I&apos;d like to hear about it.</p>
@@ -49,7 +49,7 @@ export default function ContactPage() {
         </section>
 
         <section aria-labelledby="message-title" className={styles.message}>
-          <h2 id="message-title" className="type-section font-display-serif">Send me a message</h2>
+          <h2 id="message-title" className="type-section">Send me a message</h2>
           <p className="type-body">Have something in mind? I&apos;d love to hear about it.</p>
           <ContactForm />
         </section>

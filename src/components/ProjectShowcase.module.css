@@ -5,94 +5,183 @@
 }
 
 .capsuleSlot { min-width: 0; }
+.featuredGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+.featuredGrid .tilt { min-height: 27rem; }
+.featured { display: grid; gap: 0.5rem; min-width: 0; }
+.featuredHint { display: none; }
 .statusGroup, .projectRow { display: contents; }
 .groupHeading { display: none; }
 
+/*
+ * A card is three depth layers inside a tilting stage: the glass sheet at the
+ * back, then the info, then the screenshot or 3D cover floating highest. The
+ * button itself never transforms, so the dialog's expand animation can
+ * measure it exactly.
+ */
 .capsule {
-  display: flex;
-  flex-direction: column;
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 0%;
+  --glare: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  min-height: 520px;
-  overflow: hidden;
-  border: var(--border-separator);
-  border-radius: 36px;
-  background: var(--color-reading);
-  box-shadow: var(--shadow-surface);
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: none;
   color: var(--color-body);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--transition-feedback), background-color var(--transition-feedback);
+  perspective: 1100px;
 }
 
-.capsule:hover {
-  border-color: var(--color-control);
-  background-color: var(--color-raised);
+.tilt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 30rem;
+  padding: 10px;
+  border-radius: inherit;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ease-out-soft);
+}
+
+.capsule:hover .tilt { transition-duration: 120ms; }
+
+.glassLayer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--color-glass-border);
+  background: var(--color-reading);
+  box-shadow: var(--shadow-surface);
+  transform: translateZ(0);
+  transition: border-color var(--transition-feedback);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .capsule {
-    background: var(--color-glass-bg);
-    backdrop-filter: blur(var(--surface-blur));
-    -webkit-backdrop-filter: blur(var(--surface-blur));
+  .glassLayer {
+    background: linear-gradient(140deg, var(--color-glass-tint), transparent 50%), var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+    backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
   }
-  .capsule:hover { background: var(--color-glass-raised); }
 }
+
+.capsule:hover .glassLayer { border-color: color-mix(in srgb, var(--color-accent-fill) 55%, var(--color-glass-border)); }
 
 .capsule:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 5px;
-  border-radius: 36px;
 }
 
 .preview {
   position: relative;
   display: block;
-  height: 220px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   flex-shrink: 0;
-  background: var(--color-reading);
+  border-radius: 22px;
+  border: 1px solid var(--color-glass-border);
+  background:
+    radial-gradient(70% 90% at 50% 40%, color-mix(in srgb, var(--color-ambient-indigo) 30%, transparent), transparent 70%),
+    var(--color-reading);
+  box-shadow: 0 30px 40px -26px rgb(0 0 0 / 55%);
+  /* Lifted toward the viewer, scaled back so it keeps its flat footprint at rest. */
+  transform: translateZ(46px) scale(0.958);
 }
 
-.preview::after {
-  content: "";
+.capsuleInfo {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.25rem 1rem 1rem;
+  transform: translateZ(24px) scale(0.978);
+}
+
+.worldBadge {
+  align-self: flex-start;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(196 181 253 / 40%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #FCD34D;
+}
+
+.category { font-size: var(--type-metadata-size); font-weight: 600; color: var(--color-accent); }
+.capsuleTitle { margin-top: 0.6rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; color: var(--color-primary); }
+.summary { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.7; color: var(--color-body); }
+.capsuleFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: auto; padding-top: 1.5rem; }
+.status { font-size: var(--type-metadata-size); color: var(--color-body); }
+.status::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.5rem; border-radius: 50%; background: var(--color-indigo); vertical-align: middle; }
+.status[data-status="live"]::before { background: var(--color-live); box-shadow: 0 0 10px var(--color-live); }
+.status[data-status="in-development"]::before { background: var(--color-accent-fill); box-shadow: 0 0 10px var(--color-accent-fill); }
+.explore { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--type-metadata-size); font-weight: 600; color: var(--color-primary); }
+.capsule:hover .explore { color: var(--color-accent); }
+
+/* Light catching the glass where the pointer is. */
+.sheen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgb(16 21 35 / 35%) 76%, var(--color-reading) 100%);
+  border-radius: inherit;
   pointer-events: none;
+  opacity: var(--glare);
+  background: radial-gradient(600px circle at var(--mx) var(--my), rgb(255 255 255 / 16%), transparent 45%);
+  transform: translateZ(60px) scale(0.945);
+  transition: opacity 300ms ease;
 }
 
-.previewImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  /* Overscan the real screenshot at its native ratio, then crop the lower edge. */
-  min-width: 140%;
-  max-width: none;
+/* EchoScape: a darker, deeper card that frames the experience like a window. */
+.capsuleSlot[data-world] .glassLayer {
+  border-color: rgb(196 181 253 / 38%);
+  background:
+    radial-gradient(80% 70% at 20% 0%, rgb(124 58 237 / 55%), transparent 70%),
+    radial-gradient(50% 60% at 95% 100%, rgb(251 191 36 / 20%), transparent 70%),
+    linear-gradient(180deg, #140B29, #07050F);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 40px 90px -30px rgb(124 58 237 / 75%);
+}
+.capsuleSlot[data-world] .capsuleInfo { --color-primary: #FFFFFF; --color-body: #DCD6F7; --color-accent: #FCD34D; --color-indigo: #C4B5FD; }
+.capsuleSlot[data-world] .preview { border-color: rgb(251 191 36 / 40%); box-shadow: 0 0 50px -10px rgb(251 191 36 / 45%), 0 30px 40px -26px rgb(0 0 0 / 70%); }
+
+@media (width >= 768px) {
+  .capsuleSlot[data-wide] { grid-column: 1 / -1; }
+  /* Project from the preview's centre so the lifted window stays inside the card. */
+  .capsuleSlot[data-wide] .capsule { perspective-origin: 29% 50%; }
+  .capsuleSlot[data-wide] .tilt { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; min-height: 0; gap: 0.5rem; }
+  .capsuleSlot[data-wide] .capsuleInfo { padding: 1.5rem 1.75rem; }
+  .capsuleSlot[data-wide] .capsuleTitle { font-size: clamp(1.75rem, 3vw, 2.25rem); }
 }
 
-.typographicCover {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem 2rem;
-  background: radial-gradient(ellipse at 70% 0%, rgb(99 102 241 / 16%), transparent 75%);
-  font-size: 0.875rem;
-  color: #a5b4fc;
+/* Covers drawn in 3D: the canvas fills the frame over a CSS poster. */
+.coverStage { position: absolute; inset: 0; display: block; pointer-events: none; }
+.coverCanvas { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.coverStage[data-ready="true"] .coverCanvas { opacity: 1; }
+.coverPoster { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 500ms ease; }
+.coverStage[data-ready="true"] .coverPoster { opacity: 0; }
+.coverSkeleton { position: absolute; inset: 0; transition: opacity 500ms ease; }
+.coverStage[data-ready="true"] .coverSkeleton { opacity: 0; }
+.coverPosterOrb {
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--color-glass-highlight);
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 70%), transparent 18%),
+    radial-gradient(circle at 50% 55%, var(--color-accent-fill) 0 8%, transparent 26%),
+    color-mix(in srgb, var(--color-indigo) 16%, transparent);
 }
-
-.coverNumber { font-size: 5rem; font-weight: 300; letter-spacing: -0.07em; color: rgb(165 180 252 / 22%); }
-.capsuleInfo { display: flex; flex: 1; flex-direction: column; padding: 1.25rem 1.75rem 1.75rem; }
-.category { font-size: var(--type-metadata-size); font-weight: var(--weight-interface); color: var(--color-accent); }
-.capsuleTitle { margin-top: 0.75rem; font-size: clamp(1.4rem, 2.5vw, 1.85rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.035em; color: var(--color-primary); }
-.summary { margin-top: 0.85rem; font-size: 0.9375rem; line-height: 1.75; color: var(--color-body); }
-.capsuleFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: auto; padding-top: 1.75rem; }
-.status { font-size: var(--type-metadata-size); color: var(--color-body); }
-.status::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.5rem; border-radius: 50%; background: #a5b4fc; vertical-align: middle; }
-.status[data-live="true"]::before { background: #6ee7b7; }
-.explore { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--type-metadata-size); color: var(--color-accent); }
 
 .dialog {
   position: fixed;
@@ -111,7 +200,7 @@
   transform-origin: top left;
 }
 
-.dialog::backdrop { background: rgb(2 6 23 / 80%); }
+.dialog::backdrop { background: color-mix(in srgb, var(--color-canvas) 78%, transparent); backdrop-filter: blur(6px); }
 .snapshot { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .dialog a:focus-visible, .dialog button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 5px; }
 .scrollArea { width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
@@ -128,10 +217,10 @@
   height: 48px;
   border: var(--border-control);
   border-radius: 50%;
-  background: var(--color-reading);
+  background: var(--color-raised);
   color: var(--color-primary);
   cursor: pointer;
-  box-shadow: 0 4px 20px rgb(0 0 0 / 25%);
+  box-shadow: inset 0 1px 0 var(--color-glass-highlight), 0 8px 28px rgb(0 0 0 / 25%);
 }
 .close:hover { background: var(--color-raised); }
 .hero { max-width: 1100px; margin: 0 auto; padding-top: max(5.5rem, calc(env(safe-area-inset-top) + 4.5rem)); }
@@ -142,7 +231,7 @@
 .detail { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-20); max-width: 1000px; margin: 0 auto; padding: var(--space-12) var(--space-8) var(--space-20); overflow-wrap: anywhere; }
 .detail > * { width: 100%; min-width: 0; }
 .detail > section, .storyGrid, .pipeline { max-width: var(--measure-reading); }
-.detailTitle { margin-top: var(--space-3); color: var(--color-primary); font-family: var(--font-display-serif); font-size: var(--type-page-title-size); line-height: var(--leading-heading); letter-spacing: -0.03em; font-weight: var(--weight-heading); }
+.detailTitle { margin-top: var(--space-3); color: var(--color-primary); font-size: var(--type-page-title-size); line-height: var(--leading-heading); letter-spacing: -0.03em; font-weight: var(--weight-heading); }
 .detail p, .featureList { color: var(--color-body); font-size: var(--type-body-size); line-height: var(--leading-prose); }
 .detail .category, .detail .detailStatus { font-size: var(--type-metadata-size); line-height: var(--leading-metadata); }
 .detail .category { color: var(--color-muted); }
@@ -162,7 +251,7 @@
 .workflow h4 { color: var(--color-primary); font-size: var(--type-body-size); font-weight: var(--weight-heading); }
 .workflow p { margin-top: var(--space-2); }
 .figureTitle { margin-bottom: var(--space-4); color: var(--color-primary); font-size: var(--type-body-size); line-height: var(--leading-prose); font-weight: var(--weight-heading); }
-.detail .limitation { max-width: var(--measure-reading); padding-left: var(--space-6); border-left: 3px solid rgb(251 191 36 / 50%); color: #fde68a; }
+.detail .limitation { max-width: var(--measure-reading); padding-left: var(--space-6); border-left: 3px solid var(--color-accent-fill); color: var(--color-accent); }
 .detail > .gallery { display: grid; gap: var(--space-12); max-width: none; }
 .gallery h3 { margin-bottom: 0; }
 .figure a { display: block; border-radius: var(--radius-control); }
@@ -191,8 +280,8 @@
   .grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; min-width: 0; }
   .statusGroup { display: block; min-width: 0; container: project-status / inline-size; }
   .groupHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
-  .groupHeading h3 { font-size: 1.125rem; font-weight: 650; color: #f1f5f9; }
-  .swipeHint { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: #a5b4fc; }
+  .groupHeading h3 { font-size: 1.125rem; font-weight: 650; color: var(--color-primary); }
+  .swipeHint { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--color-accent); }
   .projectRow { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
   .swipeRow {
     grid-template-columns: none;
@@ -204,16 +293,38 @@
     scroll-snap-type: x mandatory;
     scroll-padding-inline: 8px;
     scrollbar-width: thin;
-    scrollbar-color: #64748b transparent;
+    scrollbar-color: var(--color-control) transparent;
     /* Keep focus rings inside the scroller's clipping boundary. */
     padding: 8px;
   }
   .swipeRow .capsuleSlot { display: flex; scroll-snap-align: start; }
-  .swipeRow:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 3px; border-radius: 12px; }
-  .capsule { min-height: 440px; }
-  .capsuleInfo { padding: 1rem 1.5rem 1.5rem; }
-  .capsuleTitle { font-size: 1.65rem; }
-  .preview { height: 180px; }
+  .swipeRow:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 12px; }
+  .tilt { min-height: 26rem; }
+  .capsuleTitle { font-size: 1.5rem; }
+  /* Home's selected work: one swipeable row, with the next card peeking in. */
+  .featuredHint { display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; font-size: 0.75rem; color: var(--color-accent); }
+  .featuredGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    /* Bleed to the screen edges, with room below, so card shadows and focus
+       rings are never clipped into a visible box. */
+    padding: 0.5rem 1rem 2.5rem;
+    margin: -0.5rem -1rem -2rem;
+  }
+  .featuredGrid::-webkit-scrollbar { display: none; }
+  @media (width >= 40rem) {
+    /* Matches the page's wider gutter from the sm breakpoint. */
+    .featuredGrid { padding-inline: 1.5rem; margin-inline: -1.5rem; scroll-padding-inline: 1.5rem; }
+  }
+  .featuredGrid .capsuleSlot { display: flex; scroll-snap-align: start; }
+  .featuredGrid .tilt { min-height: 24rem; }
   .detail { gap: var(--space-12); padding: var(--space-8) max(1.25rem, env(safe-area-inset-left)) var(--space-12) max(1.25rem, env(safe-area-inset-right)); }
   .storyGrid { gap: var(--space-12); }
   .pipelineStages, .pipelineResults { grid-template-columns: minmax(0, 1fr); }
@@ -228,5 +339,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .capsule { transition: none; }
+  .tilt { transform: none; transition: none; }
 }

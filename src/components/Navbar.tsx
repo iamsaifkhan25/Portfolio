@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
 import styles from "./SiteShell.module.css";
 
 const navLinks = [
@@ -15,6 +16,7 @@ const navLinks = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -50,6 +52,26 @@ export default function Navbar() {
     };
   }, [isOpen, closeMenu]);
 
+  // Slim the bar once the page has scrolled. Two thresholds keep it from
+  // flickering when the reader stops right at the edge.
+  useEffect(() => {
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled((current) => (current ? y > 12 : y > 48));
+    }
+    function handleScroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   // Match the shell CSS: the simplified name/link row has room from 48rem.
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 48rem)");
@@ -84,34 +106,38 @@ export default function Navbar() {
   };
 
   return (
-    <nav ref={navRef} aria-label="Main navigation" className={styles.nav}>
+    <nav ref={navRef} aria-label="Main navigation" className={styles.nav} data-scrolled={scrolled || undefined}>
       <div className={`glass-panel ${styles.masthead}`}>
         <Link href="/" className={styles.identity}>
+          <span className={styles.mark} aria-hidden="true" />
           Saif Khan
         </Link>
-        <div ref={desktopLinksRef} className={styles.desktopLinks}>
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-              className={`${styles.navLink} ${isActive(link.href) ? styles.active : ""}`}
-            >
-              {link.name}
-            </Link>
-          ))}
+        <div className={styles.actions}>
+          <div ref={desktopLinksRef} className={styles.desktopLinks}>
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`${styles.navLink} ${isActive(link.href) ? styles.active : ""}`}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+          <ThemeToggle />
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            className={styles.menuTrigger}
+            aria-label="Toggle navigation menu"
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
         </div>
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setIsOpen((open) => !open)}
-          className={styles.menuTrigger}
-          aria-label="Toggle navigation menu"
-          aria-expanded={isOpen}
-          aria-controls="mobile-nav-drawer"
-        >
-          {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-        </button>
       </div>
       <div
         ref={drawerRef}

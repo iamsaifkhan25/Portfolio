@@ -13,6 +13,18 @@ export interface ProjectImage {
   readonly title?: string;
 }
 
+/** A short clip shown with the screenshots once a project is opened. */
+export interface ProjectVideo {
+  readonly src: `/projects/${string}`;
+  /** Optional still frame shown before the clip plays. */
+  readonly poster?: `/projects/${string}`;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  readonly caption: string;
+  readonly title?: string;
+}
+
 export interface ProjectPipeline {
   readonly title: string;
   readonly stages: readonly { readonly label: string; readonly detail: string }[];
@@ -36,6 +48,7 @@ export interface Project {
   };
   readonly coverImage?: ProjectImage;
   readonly screenshots?: readonly ProjectImage[];
+  readonly videos?: readonly ProjectVideo[];
   readonly pipeline?: ProjectPipeline;
   readonly caseStudy: {
     readonly story: readonly string[];
