@@ -7,7 +7,7 @@ import ProjectCover, { hasCoverScene } from "@/components/covers/ProjectCover";
 import { projectStatusLabels, type Project } from "@/data/projects";
 import styles from "./ProjectShowcase.module.css";
 
-// EchoScape is an audio-reactive 3D world, so its card is drawn as one.
+// EchoScape turns music into immersive audio-reactive 3D experiences, so its card is drawn as a window into one.
 const worldProjects = new Set(["echoscape-labs"]);
 const maxTilt = 9;
 
@@ -104,7 +104,7 @@ export default function ProjectCapsule({
             )}
           </span>
           <span className={styles.capsuleInfo}>
-            {world ? <span className={styles.worldBadge}>Game world</span> : null}
+            {world ? <span className={styles.worldBadge}>Sound into worlds</span> : null}
             <span className={styles.category}>{project.category}</span>
             <span className={styles.capsuleTitle}>{project.title}</span>
             <span id={`${project.id}-summary`} className={styles.summary}>{project.subtitle ?? project.summary}</span>
@@ -112,7 +112,7 @@ export default function ProjectCapsule({
               <span className={styles.status} data-status={project.status}>
                 {projectStatusLabels[project.status]}
               </span>
-              <span className={styles.explore}>{world ? "Enter world" : "Explore"} <ArrowUpRight size={18} aria-hidden="true" /></span>
+              <span className={styles.explore}>{world ? "Step inside" : "Explore"} <ArrowUpRight size={18} aria-hidden="true" /></span>
             </span>
           </span>
           <span className={styles.sheen} aria-hidden="true" />

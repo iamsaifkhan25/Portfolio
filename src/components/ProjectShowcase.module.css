@@ -163,7 +163,7 @@
   transition: opacity 300ms ease;
 }
 
-/* EchoScape: a darker, deeper "world" card with an amber-lit window. */
+/* EchoScape: a darker, deeper card that frames the experience like a window. */
 .capsuleSlot[data-world] .glassLayer {
   border-color: rgb(196 181 253 / 38%);
   background:
