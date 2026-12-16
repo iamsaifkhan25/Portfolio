@@ -1,0 +1,179 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 34rem;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+/* The canvas overhangs the column so the orbit never clips at the edges. */
+.canvas,
+.poster {
+  position: absolute;
+  inset: -14%;
+}
+
+.canvas {
+  opacity: 0;
+  /* Feather the canvas edges so colour fields never show a rectangle. */
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  transition: opacity 900ms ease;
+}
+
+.stage[data-ready="true"] .canvas {
+  opacity: 1;
+  /* Only the drawn scene takes the pointer; the crystals are its targets. */
+  pointer-events: auto;
+}
+
+/* Crystal names sit over the canvas but outside its feathered mask. */
+.labels {
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+}
+
+.crystalLabel {
+  display: grid;
+  gap: 0.1rem;
+  min-width: max-content;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-control);
+  background: var(--color-reading);
+  box-shadow: var(--shadow-surface);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+  /* Html centres the label on the crystal; lift it just clear of the crystal. */
+  transform: translateY(calc(-50% - 1.75rem));
+  animation: labelIn 180ms var(--ease-out-soft);
+}
+
+.crystalLabel span {
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .crystalLabel {
+    background: var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+    backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+  }
+}
+
+@keyframes labelIn {
+  from { opacity: 0; transform: translateY(calc(-50% - 1.35rem)); }
+}
+
+/* Invisible stand-in placed over a crystal when its project opens. The
+   dialog's snapshot copies it, so the dialog appears to swell out of a
+   glowing orb in the crystal's colour and shrink back into it. */
+.crystalProxy {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 90%) 0 10%, transparent 30%),
+    radial-gradient(circle, var(--crystal, var(--color-accent-fill)) 0 38%, color-mix(in srgb, var(--crystal, var(--color-accent-fill)) 35%, transparent) 62%, transparent 72%);
+  box-shadow: 0 0 40px var(--crystal, var(--color-accent-fill));
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* One ordinary link per crystal for keyboard and screen reader users. Hidden
+   until focused, then shown as a pill under the orb while its crystal glows. */
+.orbitLinks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orbitLinks a {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.orbitLinks a:focus-visible {
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-accent-fill);
+  border-radius: var(--radius-pill);
+  background: var(--color-reading);
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  transition: opacity 600ms ease 200ms;
+}
+
+.stage[data-ready="true"] .poster {
+  opacity: 0;
+}
+
+/* Fallback glass orb: highlight, amber core and a lit rim, all in CSS. */
+.posterOrb {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 47% 53% 50% 50% / 53% 46% 54% 47%;
+  border: 1px solid var(--color-glass-highlight);
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 80%), transparent 15%),
+    radial-gradient(circle at 52% 54%, var(--color-accent-fill) 0 5%, transparent 20%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-indigo) 24%, transparent), color-mix(in srgb, var(--color-ambient-indigo) 12%, transparent) 62%, rgb(255 255 255 / 20%) 76%);
+  box-shadow:
+    inset 0 -24px 48px color-mix(in srgb, var(--color-ambient-violet) 30%, transparent),
+    inset 0 14px 36px rgb(255 255 255 / 18%),
+    0 50px 90px -36px var(--color-accent-fill);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
+  backdrop-filter: blur(6px) saturate(180%);
+  animation: float 7s ease-in-out infinite;
+}
+
+/* While the scene loads the orb is a plain skeleton disc. */
+.posterOrb:global(.skeleton) {
+  border-radius: 50%;
+  border-color: var(--color-glass-border);
+  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes float {
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* On narrow screens the orb sits above the headline: keep it compact. */
+@media (width < 64rem) {
+  .stage {
+    max-width: 18rem;
+  }
+}

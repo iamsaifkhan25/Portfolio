@@ -67,7 +67,7 @@ export default function ContactForm() {
 
       {status === "failed" ? (
         <div className={styles.failure}>
-          <h3 ref={failureHeading} tabIndex={-1} className="type-section font-display-serif">Email me instead</h3>
+          <h3 ref={failureHeading} tabIndex={-1} className="type-section">Email me instead</h3>
           <p className="type-body">Your message is still here if you&apos;d like to try again.</p>
           <div className={styles.fallbackActions}>
             <a href={`mailto:${contact.email}`} className={`glass-btn-primary ${styles.emailAction}`}>Email Saif</a>

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { LazyImage } from "@/components/LazyMedia";
 import ProjectDetail from "@/components/ProjectDetail";
 import type { Project } from "@/data/projects";
 import {
@@ -18,18 +18,21 @@ import styles from "./ProjectShowcase.module.css";
 
 interface Selection {
   project: Project;
-  origin: HTMLButtonElement;
+  /** The element the dialog grows out of and shrinks back into. */
+  origin: HTMLElement;
   rect: DOMRect;
+  /** Where focus goes after closing, when the origin itself can't take it. */
+  returnFocus?: HTMLElement;
 }
 
 // Both entry points keep the same selection and dialog lifecycle.
 export function useProjectDialog() {
   const [selection, setSelection] = useState<Selection | null>(null);
 
-  function openProject(project: Project, origin: HTMLButtonElement) {
+  const openProject = useCallback((project: Project, origin: HTMLElement, returnFocus?: HTMLElement) => {
     const rect = origin.getBoundingClientRect();
-    setSelection((current) => current ?? { project, origin, rect });
-  }
+    setSelection((current) => current ?? { project, origin, rect, returnFocus });
+  }, []);
 
   return { selection, openProject, closeProject: () => setSelection(null) };
 }
@@ -44,7 +47,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
   const snapshot = useRef<HTMLDivElement | null>(null);
   const closing = useRef(false);
   const disposed = useRef(false);
-  const { project, origin, rect } = selection;
+  const { project, origin, rect, returnFocus } = selection;
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current!;
@@ -112,7 +115,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       // its offset explicitly after React makes the original trigger visible.
       queueMicrotask(() => {
         if (!origin.isConnected) return;
-        origin.focus({ preventScroll: true });
+        (returnFocus?.isConnected ? returnFocus : origin).focus({ preventScroll: true });
         originRow?.scrollTo({ left: rowScrollLeft, behavior: "instant" });
         // A viewport change may have moved the project into a different row.
         if (!visiblePreviewRect(origin, origin.getBoundingClientRect()).visible) {
@@ -120,7 +123,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
         }
       });
     };
-  }, [origin, rect]);
+  }, [origin, rect, returnFocus]);
 
   async function close() {
     if (closing.current) return;
@@ -164,15 +167,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       <div ref={scrollRef} className={styles.scrollArea} tabIndex={0} role="region" aria-label={`${project.title} project details`}>
         {project.coverImage ? (
           <figure className={styles.hero}>
-            <Image
-              src={project.coverImage.src}
-              alt={project.coverImage.alt}
-              width={project.coverImage.width}
-              height={project.coverImage.height}
-              sizes="(max-width: 1200px) 100vw, 1100px"
-              loading="eager"
-              className={styles.heroImage}
-            />
+            <LazyImage image={project.coverImage} sizes="(max-width: 1200px) 100vw, 1100px" eager className={styles.heroImage} />
             <figcaption>
               {project.coverImage.caption}
               <a

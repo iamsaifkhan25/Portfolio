@@ -18,7 +18,7 @@ export const expandedFrame = { transform: "none", borderRadius: "0px", opacity: 
 
 // The part of the card that is actually on screen. Cards inside a horizontally
 // scrolling row can be partly clipped by that row.
-export function visiblePreviewRect(origin: HTMLButtonElement, rect: DOMRect) {
+export function visiblePreviewRect(origin: HTMLElement, rect: DOMRect) {
   const row = origin.closest<HTMLElement>(`.${styles.projectRow}`);
   const clip = row && getComputedStyle(row).overflowX === "auto" ? row.getBoundingClientRect() : null;
   const left = Math.max(0, rect.left, clip?.left ?? 0);
@@ -28,7 +28,7 @@ export function visiblePreviewRect(origin: HTMLButtonElement, rect: DOMRect) {
   return { left, top, right, bottom, visible: origin.isConnected && right > left && bottom > top };
 }
 
-function canMorph(dialog: HTMLDialogElement, origin: HTMLButtonElement, rect: DOMRect) {
+function canMorph(dialog: HTMLDialogElement, origin: HTMLElement, rect: DOMRect) {
   return [rect.left, rect.top, rect.width, rect.height].every(Number.isFinite)
     && rect.width >= 24 && rect.height >= 24
     && dialog.offsetWidth > 0 && dialog.offsetHeight > 0
@@ -37,7 +37,7 @@ function canMorph(dialog: HTMLDialogElement, origin: HTMLButtonElement, rect: DO
 
 // The dialog is scaled down to the card's size, which would also shrink its
 // corner radius. Pre-scale the card's radius so the corners match on screen.
-function scaledCorners(dialog: HTMLDialogElement, origin: HTMLButtonElement, rect: DOMRect) {
+function scaledCorners(dialog: HTMLDialogElement, origin: HTMLElement, rect: DOMRect) {
   const style = getComputedStyle(origin);
   const corners = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius];
   const pixels = (value: string, length: number) => parseFloat(value) * (value.endsWith("%") ? length / 100 : 1);
@@ -56,7 +56,7 @@ export function playAnimation(animations: Animation[], element: Element | null, 
 }
 
 // The keyframe that makes the full-size dialog sit exactly over the card.
-export function previewFrame(dialog: HTMLDialogElement, origin: HTMLButtonElement, target: DOMRect): Keyframe {
+export function previewFrame(dialog: HTMLDialogElement, origin: HTMLElement, target: DOMRect): Keyframe {
   if (!canMorph(dialog, origin, target)) {
     return { transform: "scale(0.97)", borderRadius: "24px", opacity: 0, clipPath: expandedFrame.clipPath };
   }
@@ -72,21 +72,41 @@ export function previewFrame(dialog: HTMLDialogElement, origin: HTMLButtonElemen
 
 // A non-interactive copy of the card, scaled up to the dialog's size so it
 // shrinks back to the card's exact proportions while the dialog animates.
-export function previewSnapshot(dialog: HTMLDialogElement, origin: HTMLButtonElement, rect: DOMRect) {
+export function previewSnapshot(dialog: HTMLDialogElement, origin: HTMLElement, rect: DOMRect) {
   if (!canMorph(dialog, origin, rect)) return null;
   const layer = document.createElement("div");
   layer.className = styles.snapshot;
   layer.inert = true;
   layer.setAttribute("aria-hidden", "true");
-  const copy = origin.cloneNode(true) as HTMLButtonElement;
+  const copy = origin.cloneNode(true) as HTMLElement;
   [copy, ...copy.querySelectorAll("[id]")].forEach((element) => element.removeAttribute("id"));
   copy.removeAttribute("aria-describedby");
   Object.assign(copy.style, {
     visibility: "visible",
+    // The origin may be positioned on the page (a crystal's stand-in is
+    // fixed over the crystal); in the snapshot it sits at the layer's corner.
+    position: "absolute",
+    left: "0",
+    top: "0",
+    margin: "0",
     width: `${rect.width}px`,
     height: `${rect.height}px`,
     transformOrigin: "top left",
     transform: `scale(${dialog.offsetWidth / rect.width}, ${dialog.offsetHeight / rect.height})`,
+  });
+  // Cloning a canvas copies the element, not its pixels: draw them across so a
+  // 3D cover still shows its scene while it grows into the dialog.
+  const sources = origin.querySelectorAll("canvas");
+  copy.querySelectorAll("canvas").forEach((canvas, index) => {
+    const source = sources[index];
+    if (!source?.width || !source.height) return;
+    try {
+      canvas.width = source.width;
+      canvas.height = source.height;
+      canvas.getContext("2d")?.drawImage(source, 0, 0);
+    } catch {
+      // A canvas that can't be read just stays empty in the snapshot.
+    }
   });
   layer.append(copy);
   dialog.append(layer);

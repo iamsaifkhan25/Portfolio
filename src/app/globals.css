@@ -1,30 +1,76 @@
 @import "tailwindcss";
 
-@theme {
-  --color-canvas: #070A12;
-  --color-reading: #101523;
-  --color-raised: #151B2D;
-  --color-primary: #F1F2F6;
-  --color-body: #CED3DE;
-  --color-muted: #A4ADBD;
-  --color-accent: #A5B4FC;
-  --color-action: #4338CA;
+/*
+ * Two themes share one set of names. Dark is the default; the inline script in
+ * layout.tsx sets data-theme="light" on <html> before first paint when the
+ * visitor chose it (or their system prefers light and they never chose).
+ * Indigo/violet is the ambient colour, amber the single accent, teal only marks
+ * "live" status.
+ */
+@theme static {
+  --color-canvas: #070A14;
+  --color-reading: #0D1222;
+  --color-raised: #161C30;
+  --color-primary: #F4F5FA;
+  --color-body: #CBD2E1;
+  --color-muted: #9AA4B8;
+  --color-accent: #FCD34D;
+  --color-accent-fill: #FBBF24;
+  --color-on-accent: #1B1204;
+  --color-action: #FBBF24;
+  --color-indigo: #A5B4FC;
+  --color-live: #5EEAD4;
   --color-ambient-indigo: #6366F1;
   --color-ambient-violet: #8B5CF6;
+  --color-ambient-amber: #F59E0B;
+  --color-ambient-teal: #14B8A6;
   --color-control: #67718A;
-  --color-glass-bg: rgb(16 21 35 / 88%);
-  --color-glass-raised: rgb(21 27 45 / 92%);
-  --color-glass-border: rgb(255 255 255 / 10%);
+  --color-glass-bg: rgb(22 28 50 / 34%);
+  --color-glass-raised: rgb(32 40 70 / 46%);
+  --color-glass-border: rgb(255 255 255 / 14%);
+  --color-glass-highlight: rgb(255 255 255 / 30%);
+  --color-glass-tint: rgb(255 255 255 / 9%);
+  --color-reading-glass: rgb(11 15 28 / 86%);
 }
 
-/* next/font owns the source variable on <html>; Tailwind maps it once. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #EEF0F8;
+  --color-reading: #F8F9FD;
+  --color-raised: #FFFFFF;
+  --color-primary: #0E1222;
+  --color-body: #3A4157;
+  --color-muted: #555E74;
+  --color-accent: #A3480A;
+  --color-accent-fill: #F59E0B;
+  --color-on-accent: #1B1204;
+  --color-action: #F59E0B;
+  --color-indigo: #4338CA;
+  --color-live: #0F766E;
+  --color-ambient-indigo: #818CF8;
+  --color-ambient-violet: #C4B5FD;
+  --color-ambient-amber: #FCD34D;
+  --color-ambient-teal: #5EEAD4;
+  --color-control: #7A8399;
+  --color-glass-bg: rgb(255 255 255 / 38%);
+  --color-glass-raised: rgb(255 255 255 / 56%);
+  --color-glass-border: rgb(255 255 255 / 75%);
+  --color-glass-highlight: rgb(255 255 255 / 95%);
+  --color-glass-tint: rgb(255 255 255 / 30%);
+  --color-reading-glass: rgb(248 249 253 / 90%);
+  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), 0 1px 0 rgb(14 18 34 / 6%), 0 24px 60px -28px rgb(40 48 110 / 35%);
+  --ambient-strength: 70%;
+}
+
+/* next/font owns the source variables on <html>; Tailwind maps them once. */
 @theme inline {
   --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --font-display-serif: Georgia, Cambria, "Times New Roman", serif;
+  --font-accent: var(--font-instrument-serif), Georgia, Cambria, "Times New Roman", serif;
 }
 
 :root {
+  color-scheme: dark;
   --background: var(--color-canvas);
   --foreground: var(--color-primary);
 
@@ -38,55 +84,64 @@
   --space-16: 4rem;
   --space-20: 5rem;
 
-  --radius-control: 0.75rem;
-  --radius-panel: 1.25rem;
+  --radius-control: 0.875rem;
+  --radius-panel: 1.75rem;
   --radius-pill: 9999px;
   --border-separator: 1px solid var(--color-glass-border);
   --border-control: 1px solid var(--color-control);
-  --shadow-surface: inset 0 1px 0 rgb(255 255 255 / 5%), 0 8px 32px rgb(0 0 0 / 28%);
-  --surface-blur: 16px;
+  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), inset 0 -1px 0 rgb(255 255 255 / 4%), 0 28px 70px -24px rgb(0 0 0 / 65%);
+  --surface-blur: 28px;
+  --surface-saturate: 185%;
+  --ambient-strength: 100%;
   --transition-feedback: 160ms ease;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  --type-display-size: clamp(2.25rem, 5vw, 4.5rem);
-  --type-page-title-size: clamp(2rem, 4vw, 3.5rem);
+  --type-display-size: clamp(2.75rem, 6.2vw, 5.25rem);
+  --type-page-title-size: clamp(2.5rem, 5vw, 4.25rem);
   --type-section-size: clamp(1.375rem, 2.5vw, 1.75rem);
   --type-intro-size: clamp(1.0625rem, 2vw, 1.25rem);
   --type-body-size: clamp(1rem, 1.5vw, 1.125rem);
   --type-metadata-size: 0.875rem;
-  --leading-display: 1.1;
-  --leading-heading: 1.2;
+  --leading-display: 1.02;
+  --leading-heading: 1.15;
   --leading-prose: 1.75;
   --leading-metadata: 1.5;
   --weight-body: 400;
   --weight-interface: 500;
-  --weight-heading: 600;
+  --weight-heading: 700;
   --measure-reading: 66ch;
+}
+
+html {
+  /* Anchored jumps land below the pinned header. */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   overflow-x: hidden;
+  transition: background-color 400ms ease, color 400ms ease;
 }
 
-/* Opt-in roles: existing page and capsule typography migrates in later milestones. */
 .type-display {
   font-size: var(--type-display-size);
   line-height: var(--leading-display);
   font-weight: var(--weight-heading);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
 }
 .type-page-title {
   font-size: var(--type-page-title-size);
-  line-height: var(--leading-heading);
+  line-height: var(--leading-display);
   font-weight: var(--weight-heading);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   color: var(--color-primary);
 }
 .type-section {
   font-size: var(--type-section-size);
   line-height: var(--leading-heading);
   font-weight: var(--weight-heading);
+  letter-spacing: -0.02em;
   color: var(--color-primary);
 }
 .type-intro {
@@ -107,9 +162,24 @@ body {
   font-weight: var(--weight-body);
   color: var(--color-muted);
 }
-/* The homepage headline opts into the system serif display family. */
+.type-eyebrow {
+  font-size: 0.8125rem;
+  line-height: var(--leading-metadata);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
 
-/* Custom Scrollbar */
+/* One italic serif word per heading, in the accent colour. */
+.accent-serif {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -117,45 +187,54 @@ body {
   background: var(--color-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-primary) 26%, transparent);
 }
 
-/* Glassmorphic Utilities */
-.glass-panel {
+/*
+ * Glass. Chrome glass (nav, buttons, cards) is strongly translucent so the
+ * ambient colour moves behind it. Reading glass (case studies, long text) stays
+ * near-solid. Without backdrop-filter both fall back to opaque surfaces.
+ */
+.glass-panel,
+.glass-reading {
   background: var(--color-reading);
   border: var(--border-separator);
   box-shadow: var(--shadow-surface);
 }
 
-/* Opaque surfaces remain the default when neither filter is supported. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-panel {
-    background: var(--color-glass-bg);
-    backdrop-filter: blur(var(--surface-blur));
-    -webkit-backdrop-filter: blur(var(--surface-blur));
+    background: linear-gradient(135deg, var(--color-glass-tint), transparent 55%), var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+    backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+  }
+  .glass-reading {
+    background: var(--color-reading-glass);
+    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(140%);
+    backdrop-filter: blur(var(--surface-blur)) saturate(140%);
   }
 }
 
 .glass-input {
   background: var(--color-raised);
-  color: var(--color-body);
+  color: var(--color-primary);
   border: var(--border-control);
   border-radius: var(--radius-control);
-  transition: border-color var(--transition-feedback), background-color var(--transition-feedback);
+  transition: border-color var(--transition-feedback), box-shadow var(--transition-feedback);
 }
 .glass-input::placeholder {
   color: var(--color-muted);
   opacity: 1;
 }
 .glass-input:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-fill);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-fill) 22%, transparent);
 }
 
-/* Shared action geometry stays unchanged; controls use opaque surfaces. */
 .glass-btn,
 .glass-btn-primary {
   display: inline-flex;
@@ -163,34 +242,49 @@ body {
   justify-content: center;
   gap: var(--space-2);
   border-radius: var(--radius-pill);
-  border: var(--border-control);
-  background: var(--color-raised);
   padding: var(--space-3) var(--space-6);
-  font-weight: var(--weight-interface);
-  color: var(--color-primary);
-  transition: color var(--transition-feedback), background-color var(--transition-feedback), border-color var(--transition-feedback);
-}
-.glass-btn:hover {
-  background: var(--color-reading);
-  border-color: var(--color-accent);
+  font-weight: 600;
+  transition: transform var(--transition-feedback), filter var(--transition-feedback), border-color var(--transition-feedback), background-color var(--transition-feedback);
 }
 
+.glass-btn {
+  color: var(--color-primary);
+  border: 1px solid var(--color-glass-border);
+  background: var(--color-raised);
+  box-shadow: inset 0 1px 0 var(--color-glass-highlight);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-btn {
+    background: linear-gradient(180deg, var(--color-glass-tint), transparent), var(--color-glass-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(var(--surface-saturate));
+    backdrop-filter: blur(20px) saturate(var(--surface-saturate));
+  }
+}
+.glass-btn:hover {
+  border-color: var(--color-accent-fill);
+  transform: translateY(-1px);
+}
+
+/* Liquid amber: a lit top edge over the accent fill. */
 .glass-btn-primary {
-  background: var(--color-action);
-  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent-fill) 60%, white);
+  background: linear-gradient(180deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 0%) 55%), var(--color-action);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 14px 32px -12px var(--color-accent-fill);
 }
 .glass-btn-primary:hover {
-  background: var(--color-reading);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
 }
 .glass-btn:disabled,
 .glass-btn-primary:disabled {
   cursor: not-allowed;
+  transform: none;
 }
 .glass-btn-primary:disabled:hover {
-  background: var(--color-action);
+  filter: none;
 }
 
-/* Keyboard focus visibility (mouse users unaffected via :focus-visible) */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -198,10 +292,9 @@ textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-/* Skip-to-content link: hidden until keyboard-focused */
 .skip-link {
   position: fixed;
   top: -100px;
@@ -219,7 +312,29 @@ select:focus-visible,
   top: var(--space-4);
 }
 
-/* Respect user motion preferences */
+/*
+ * Shared loading skeleton. Anything that arrives late (a 3D scene, an image,
+ * a route) holds its space with this shimmer instead of drawing half-done.
+ */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-primary) 10%, transparent) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -228,5 +343,10 @@ select:focus-visible,
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* A still skeleton reads as loading without the moving sheen. */
+  .skeleton::after {
+    display: none;
   }
 }

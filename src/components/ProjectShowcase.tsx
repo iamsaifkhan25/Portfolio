@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useSyncExternalStore, type KeyboardEvent } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import ProjectCapsule from "@/components/ProjectCapsule";
 import ProjectDetailDialog, { useProjectDialog } from "@/components/ProjectDetailDialog";
@@ -23,9 +23,46 @@ function subscribeToMobile(callback: () => void) {
 const getMobileSnapshot = () => window.matchMedia("(width < 768px)").matches;
 const getServerSnapshot = () => false;
 
+// Each project has a link of its own: /projects#<id> opens it here. The hash
+// follows the open project, so the address bar can be copied and shared.
+function setProjectHash(id: string | null) {
+  const { pathname, search, hash } = window.location;
+  const next = id ? `#${id}` : "";
+  if (hash !== next) window.history.replaceState(null, "", `${pathname}${search}${next}`);
+}
+
 export default function ProjectShowcase({ projects }: { projects: readonly Project[] }) {
   const { selection, openProject, closeProject } = useProjectDialog();
   const mobile = useSyncExternalStore(subscribeToMobile, getMobileSnapshot, getServerSnapshot);
+
+  useEffect(() => {
+    function openFromHash() {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const project = projects.find((candidate) => candidate.id === id);
+      const origin = project && document.querySelector<HTMLButtonElement>(`[data-project-id="${CSS.escape(id)}"]`);
+      if (!project || !origin) return;
+      // Bring the card into view first: the dialog grows out of it.
+      origin.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      openProject(project, origin);
+    }
+    // Wait a frame so the layout (and the mobile rows) has settled.
+    const frame = requestAnimationFrame(openFromHash);
+    window.addEventListener("hashchange", openFromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openFromHash);
+    };
+  }, [projects, openProject]);
+
+  function open(project: Project, origin: HTMLButtonElement) {
+    openProject(project, origin);
+    setProjectHash(project.id);
+  }
+
+  function close() {
+    closeProject();
+    setProjectHash(null);
+  }
   const groups = statusGroups.map((group) => ({
     ...group,
     projects: projects.filter((project) => project.status === group.status).sort((a, b) => a.order - b.order),
@@ -82,7 +119,8 @@ export default function ProjectShowcase({ projects }: { projects: readonly Proje
                     key={project.id}
                     project={project}
                     active={selection?.project.id === project.id}
-                    onOpen={openProject}
+                    onOpen={open}
+                    allowWide={!mobile}
                   />
                 ))}
               </div>
@@ -90,7 +128,7 @@ export default function ProjectShowcase({ projects }: { projects: readonly Proje
           );
         })}
       </div>
-      {selection ? <ProjectDetailDialog key={selection.project.id} selection={selection} onClosed={closeProject} /> : null}
+      {selection ? <ProjectDetailDialog key={selection.project.id} selection={selection} onClosed={close} /> : null}
     </>
   );
 }

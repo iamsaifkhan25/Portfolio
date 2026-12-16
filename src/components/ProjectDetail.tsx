@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { ArrowUpRight, Code2 } from "lucide-react";
 import ProjectPipeline from "@/components/ProjectPipeline";
-import { projectStatusLabels, type Project, type ProjectImage } from "@/data/projects";
+import { LazyImage, LazyVideo } from "@/components/LazyMedia";
+import { projectStatusLabels, type Project, type ProjectImage, type ProjectVideo } from "@/data/projects";
 import styles from "./ProjectShowcase.module.css";
 
 function ProjectFigure({ screenshot }: { screenshot: ProjectImage }) {
@@ -14,19 +14,22 @@ function ProjectFigure({ screenshot }: { screenshot: ProjectImage }) {
         rel="noopener noreferrer"
         aria-label={`Open screenshot: ${screenshot.alt} (opens in a new tab)`}
       >
-        <Image
-          src={screenshot.src}
-          alt={screenshot.alt}
-          width={screenshot.width}
-          height={screenshot.height}
-          sizes="(max-width: 1024px) 100vw, 1000px"
-          className={styles.screenshot}
-        />
+        <LazyImage image={screenshot} sizes="(max-width: 1024px) 100vw, 1000px" className={styles.screenshot} />
       </a>
       <figcaption>
         {screenshot.caption}
         <span>Open full-resolution screenshot (new tab) <ArrowUpRight size={14} aria-hidden="true" /></span>
       </figcaption>
+    </figure>
+  );
+}
+
+function ProjectClip({ video }: { video: ProjectVideo }) {
+  return (
+    <figure className={styles.figure}>
+      {video.title ? <h4 className={styles.figureTitle}>{video.title}</h4> : null}
+      <LazyVideo video={video} className={styles.screenshot} />
+      <figcaption>{video.caption}</figcaption>
     </figure>
   );
 }
@@ -73,10 +76,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
         </section>
       ) : null}
 
-      {project.screenshots?.length ? (
+      {project.screenshots?.length || project.videos?.length ? (
         <section className={styles.gallery}>
           <h3>Inside the project</h3>
-          {project.screenshots.map((screenshot) => <ProjectFigure key={screenshot.src} screenshot={screenshot} />)}
+          {project.videos?.map((video) => <ProjectClip key={video.src} video={video} />)}
+          {project.screenshots?.map((screenshot) => <ProjectFigure key={screenshot.src} screenshot={screenshot} />)}
         </section>
       ) : null}
 
