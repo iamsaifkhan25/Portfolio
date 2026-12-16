@@ -14,7 +14,7 @@ export default function ResumePage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={styles.introduction}>
-          <h1 className="type-page-title font-display-serif">Resume &amp; Experience</h1>
+          <h1 className="type-page-title">Resume &amp; Experience</h1>
           <p className="type-intro">{headline}</p>
         </div>
         <div className={styles.downloads}>
@@ -28,12 +28,12 @@ export default function ResumePage() {
       </header>
 
       <section className={styles.section} aria-labelledby="summary-title">
-        <h2 id="summary-title" className="type-section font-display-serif">Professional Summary</h2>
+        <h2 id="summary-title" className="type-section">Professional Summary</h2>
         <p className={`type-body ${styles.prose}`}>{summary}</p>
       </section>
 
       <section className={styles.section} aria-labelledby="skills-title">
-        <h2 id="skills-title" className="type-section font-display-serif">Technical Skills</h2>
+        <h2 id="skills-title" className="type-section">Technical Skills</h2>
         <dl className={styles.rows}>
           {skillGroups.map((group) => (
             <div key={group.label} className={styles.row}>
@@ -45,7 +45,7 @@ export default function ResumePage() {
       </section>
 
       <section className={styles.section} aria-labelledby="projects-title">
-        <h2 id="projects-title" className="type-section font-display-serif">Projects</h2>
+        <h2 id="projects-title" className="type-section">Projects</h2>
         <p className={`type-body ${styles.prose}`}>
           Support Reply Checker, HackerRank Orchestrate (October and December 2026), Open Study Deck, and CSS Frosting each have a
           full case study, with screenshots, decisions, and limitations, on the{" "}
@@ -54,7 +54,7 @@ export default function ResumePage() {
       </section>
 
       <section className={styles.section} aria-labelledby="experience-title">
-        <h2 id="experience-title" className="type-section font-display-serif">Professional Experience</h2>
+        <h2 id="experience-title" className="type-section">Professional Experience</h2>
         <ol className={styles.rows}>
           {experiences.map((job) => (
             <li key={job.role} className={styles.row}>
@@ -72,7 +72,7 @@ export default function ResumePage() {
       </section>
 
       <section className={styles.section} aria-labelledby="education-title">
-        <h2 id="education-title" className="type-section font-display-serif">Education</h2>
+        <h2 id="education-title" className="type-section">Education</h2>
         <ul className={styles.rows}>
           {education.map((item) => (
             <li key={item.degree} className={styles.row}>
@@ -87,7 +87,7 @@ export default function ResumePage() {
       </section>
 
       <section className={styles.section} aria-labelledby="languages-title">
-        <h2 id="languages-title" className="type-section font-display-serif">Languages</h2>
+        <h2 id="languages-title" className="type-section">Languages</h2>
         <p className="type-body">{languages}</p>
       </section>
     </div>

@@ -83,6 +83,7 @@ export default function ProjectShowcase({ projects }: { projects: readonly Proje
                     project={project}
                     active={selection?.project.id === project.id}
                     onOpen={openProject}
+                    allowWide={!mobile}
                   />
                 ))}
               </div>

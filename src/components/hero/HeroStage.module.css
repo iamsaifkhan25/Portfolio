@@ -1,0 +1,67 @@
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 34rem;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+/* The canvas overhangs the column so the orbit never clips at the edges. */
+.canvas,
+.poster {
+  position: absolute;
+  inset: -14%;
+}
+
+.canvas {
+  opacity: 0;
+  /* Feather the canvas edges so colour fields never show a rectangle. */
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  transition: opacity 900ms ease;
+}
+
+.stage[data-ready="true"] .canvas {
+  opacity: 1;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  transition: opacity 600ms ease 200ms;
+}
+
+.stage[data-ready="true"] .poster {
+  opacity: 0;
+}
+
+/* Fallback glass orb: highlight, amber core and a lit rim, all in CSS. */
+.posterOrb {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 47% 53% 50% 50% / 53% 46% 54% 47%;
+  border: 1px solid var(--color-glass-highlight);
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 80%), transparent 15%),
+    radial-gradient(circle at 52% 54%, var(--color-accent-fill) 0 5%, transparent 20%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-indigo) 24%, transparent), color-mix(in srgb, var(--color-ambient-indigo) 12%, transparent) 62%, rgb(255 255 255 / 20%) 76%);
+  box-shadow:
+    inset 0 -24px 48px color-mix(in srgb, var(--color-ambient-violet) 30%, transparent),
+    inset 0 14px 36px rgb(255 255 255 / 18%),
+    0 50px 90px -36px var(--color-accent-fill);
+  -webkit-backdrop-filter: blur(6px) saturate(180%);
+  backdrop-filter: blur(6px) saturate(180%);
+  animation: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* On narrow screens the orb sits above the headline: keep it compact. */
+@media (width < 64rem) {
+  .stage {
+    max-width: 18rem;
+  }
+}
