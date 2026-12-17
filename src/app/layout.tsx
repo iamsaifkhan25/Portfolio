@@ -3,7 +3,7 @@ import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import BackgroundOrbs from "@/components/BackgroundOrbs";
+import PaperBackground from "@/components/PaperBackground";
 import { isPreviewDeploy, siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
 
@@ -84,7 +84,7 @@ export default function RootLayout({
           Skip to main content
         </a>
 
-        <BackgroundOrbs />
+        <PaperBackground />
 
         {/* Stays with the reader: pinned to the top, it slims down once the
             page scrolls so every page is one tap away. */}

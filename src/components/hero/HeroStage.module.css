@@ -162,7 +162,7 @@
 .posterOrb:global(.skeleton) {
   border-radius: 50%;
   border-color: var(--color-glass-border);
-  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-canvas));
   box-shadow: none;
   animation: none;
 }
