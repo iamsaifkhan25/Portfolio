@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { useDeferredWebGL, useInView, useReducedMotion } from "@/components/three/stage";
+import { useCanHover, useDeferredWebGL, useEngaged, useInView, useReducedMotion } from "@/components/three/stage";
 import { useTheme } from "@/components/useTheme";
 import type { CoverVariant } from "./CoverScene";
 import styles from "../ProjectShowcase.module.css";
@@ -33,6 +33,10 @@ function sceneFor(projectId: string): CoverVariant {
 /**
  * Shows a loading skeleton until the scene's first frame is drawn, then fades
  * the scene in. Without WebGL (or with data saver on) a static CSS cover stays.
+ *
+ * A cover holds a still frame and only animates while its card is hovered or
+ * focused; on touch screens, while the card is mostly on screen. A page of
+ * covers animating at once kept the GPU busy for no one.
  */
 export default function ProjectCover({ projectId }: { projectId: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -40,6 +44,10 @@ export default function ProjectCover({ projectId }: { projectId: string }) {
   const still = useReducedMotion();
   const webgl = useDeferredWebGL();
   const inView = useInView(ref, "200px");
+  const canHover = useCanHover();
+  const engaged = useEngaged(ref);
+  const centred = useInView(ref, "0px", 0.75);
+  const animate = canHover ? engaged : centred;
   const [ready, setReady] = useState(false);
 
   return (
@@ -53,7 +61,7 @@ export default function ProjectCover({ projectId }: { projectId: string }) {
       )}
       {webgl === "ready" ? (
         <span className={styles.coverCanvas}>
-          <CoverScene variant={sceneFor(projectId)} theme={theme} active={inView} still={still} onReady={() => setReady(true)} />
+          <CoverScene variant={sceneFor(projectId)} theme={theme} active={inView} still={still} paused={!animate} onReady={() => setReady(true)} />
         </span>
       ) : null}
     </span>

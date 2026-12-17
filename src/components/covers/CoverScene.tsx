@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Float, Lightformer, MeshTransmissionMaterial, RoundedBox } from "@react-three/drei";
 import { AdditiveBlending, Color, NormalBlending, type Group, type Mesh } from "three";
 import { glowTexture } from "@/components/three/glowTexture";
+import { needsAntialias } from "@/components/three/stage";
 import type { Theme } from "@/lib/theme";
 
 export type CoverVariant = "orbit" | "documents" | "blocks" | "cards" | "frost" | "budget" | "rings";
@@ -378,6 +379,9 @@ function Scene({ variant, theme }: { variant: CoverVariant; theme: Theme }) {
   }
 }
 
+// Signals the first drawn frame so the skeleton can fade out. Outside the
+// render loop (paused or reduced motion) it draws a few frames so the
+// environment and glass buffers settle into a finished still.
 function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
   const done = useRef(false);
@@ -387,7 +391,6 @@ function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean })
     onReady();
   });
   useEffect(() => {
-    if (!still) return;
     let frames = 0;
     let id = 0;
     const tick = () => {
@@ -400,11 +403,22 @@ function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean })
   return null;
 }
 
-export default function CoverScene({ variant, theme, active, still, onReady }: {
+// A paused cover freezes on its current frame. On resume the clock skips the
+// paused time, so the scene carries on from that frame instead of jumping.
+function Resume({ paused }: { paused: boolean }) {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    if (!paused) get().clock.oldTime = performance.now();
+  }, [paused, get]);
+  return null;
+}
+
+export default function CoverScene({ variant, theme, active, still, paused, onReady }: {
   variant: CoverVariant;
   theme: Theme;
   active: boolean;
   still: boolean;
+  paused: boolean;
   onReady: () => void;
 }) {
   // EchoScape's card is dark glass in both themes, so its scene is too.
@@ -412,9 +426,9 @@ export default function CoverScene({ variant, theme, active, still, onReady }: {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      frameloop={!active ? "never" : still ? "demand" : "always"}
+      frameloop={!active ? "never" : still || paused ? "demand" : "always"}
       camera={{ position: [0, 0, 5], fov: 35 }}
-      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+      gl={{ antialias: needsAntialias(), alpha: true, preserveDrawingBuffer: true }}
     >
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={4} position={[0, 4, 1]} rotation-x={Math.PI / 2} scale={[8, 2, 1]} />
@@ -426,6 +440,7 @@ export default function CoverScene({ variant, theme, active, still, onReady }: {
         <Scene variant={variant} theme={theme} />
       </Float>
       <FirstFrame onReady={onReady} still={still} />
+      <Resume paused={paused} />
     </Canvas>
   );
 }

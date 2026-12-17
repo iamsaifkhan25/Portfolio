@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Environment, Float, Html, Lightformer, MeshTransmissionMaterial, PerformanceMonitor, RoundedBox } from "@react-three/drei";
+import { Environment, Float, Html, Lightformer, MeshTransmissionMaterial, RoundedBox } from "@react-three/drei";
 import { AdditiveBlending, Color, IcosahedronGeometry, NormalBlending, Vector3, type Group, type Mesh, type MeshPhysicalMaterial, type SpriteMaterial } from "three";
 import { glowTexture } from "@/components/three/glowTexture";
 import type { Theme } from "@/lib/theme";
+import { needsAntialias } from "@/components/three/stage";
 import stageStyles from "./HeroStage.module.css";
 
 type Field = { color: string; opacity: number; position: [number, number, number]; size: number };
@@ -117,12 +118,12 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
   return (
     <group ref={group} scale={1.3}>
       <mesh ref={glass} geometry={geometry}>
+        {/* One refraction pass per frame (no backside pass) into a modest
+            buffer: the glass is soft and distorted, so 512px reads the same. */}
         <MeshTransmissionMaterial
           background={background}
-          backside
-          backsideThickness={0.35}
-          samples={8}
-          resolution={lowPower ? 256 : 768}
+          samples={lowPower ? 4 : 6}
+          resolution={lowPower ? 256 : 512}
           transmission={1}
           roughness={0.04}
           thickness={1.15}
@@ -270,7 +271,10 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
       const material = materials.current[i];
       if (material) material.emissiveIntensity += ((lit ? 1.3 : 0) - material.emissiveIntensity) * ease;
       const halo = halos.current[i];
-      if (halo) halo.opacity += ((lit ? 1 : 0) - halo.opacity) * ease;
+      if (halo) {
+        halo.opacity += ((lit ? 1 : 0) - halo.opacity) * ease;
+        halo.visible = halo.opacity > 0.01;
+      }
     });
   });
 
@@ -284,11 +288,9 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
             color={color}
             emissive={color}
             emissiveIntensity={0}
-            transmission={1}
-            thickness={0.5}
-            roughness={0.08}
-            ior={1.5}
+            roughness={0.12}
             clearcoat={1}
+            clearcoatRoughness={0.05}
             iridescence={0.3}
             envMapIntensity={1.6}
           />
@@ -333,9 +335,9 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
               </RoundedBox>
             )}
             {/* A larger invisible sphere makes the small crystals easier to hit. */}
-            <mesh>
+            <mesh visible={false}>
               <sphereGeometry args={[0.42, 12, 12]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              <meshBasicMaterial />
             </mesh>
             <sprite scale={1.3} raycast={noRaycast}>
               <spriteMaterial
@@ -345,6 +347,7 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
                 blending={palette.blending}
                 transparent
                 opacity={0}
+                visible={false}
                 depthWrite={false}
               />
             </sprite>
@@ -377,6 +380,51 @@ function Studio({ core }: { core: string }) {
 
 // Signals the first drawn frame so the CSS poster can fade out, and in
 // still mode draws a few frames so the environment and glass buffers settle.
+// Paces the scene instead of drawing every display frame. While the visitor
+// moves the pointer the scene runs at up to 60 fps; at rest the orb only
+// drifts, so 30 fps looks the same at half the GPU work. Once a project's
+// dialog has covered the page the scene stops until it closes. If the device
+// cannot keep up, the scene switches to its low-power settings.
+const busyFor = 2500;
+const settleFor = 1200;
+
+function Pacer({ lastMove, openId, onSlow }: { lastMove: RefObject<number>; openId: string | null; onSlow: () => void }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const drawn = useRef(0);
+  useFrame(() => { drawn.current++; });
+
+  useEffect(() => {
+    const openedAt = openId ? performance.now() : 0;
+    let id = 0;
+    let last = 0;
+    let windowStart = performance.now();
+    let wanted = 0;
+    let strikes = 0;
+    drawn.current = 0;
+    const tick = (now: number) => {
+      id = requestAnimationFrame(tick);
+      if (openId && now - openedAt > settleFor) return;
+      const fps = now - lastMove.current < busyFor || openId ? 60 : 30;
+      if (now - last < 1000 / fps - 2) return;
+      last = now;
+      wanted++;
+      invalidate();
+      // Every 2 s, compare frames drawn with frames asked for.
+      if (now - windowStart > 2000) {
+        strikes = drawn.current < wanted * 0.7 ? strikes + 1 : 0;
+        if (strikes >= 2) onSlow();
+        windowStart = now;
+        wanted = 0;
+        drawn.current = 0;
+      }
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [openId, lastMove, invalidate, onSlow]);
+
+  return null;
+}
+
 function FirstFrame({ onReady, still }: { onReady: () => void; still: boolean }) {
   const invalidate = useThree((state) => state.invalidate);
   const done = useRef(false);
@@ -414,11 +462,14 @@ export default function HeroScene({ theme, active, still, onReady, projects, foc
   const [lowPower, setLowPower] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const pointer = useRef({ x: 0, y: 0 });
+  const lastMove = useRef(0);
+  const slow = useCallback(() => setLowPower(true), []);
 
   useEffect(() => {
     if (still) return;
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      lastMove.current = performance.now();
       pointer.current.x = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
       pointer.current.y = Math.max(-1, Math.min(1, (event.clientY / window.innerHeight) * 2 - 1));
     };
@@ -438,13 +489,14 @@ export default function HeroScene({ theme, active, still, onReady, projects, foc
 
   return (
     <Canvas
-      dpr={lowPower ? 1 : [1, 1.75]}
-      frameloop={!active ? "never" : still ? "demand" : "always"}
+      dpr={lowPower ? 1 : [1, 1.5]}
+      frameloop={active ? "demand" : "never"}
       camera={{ position: [0, 0, 9], fov: 35 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      // The default GPU: asking for "high-performance" wakes a laptop's discrete GPU.
+      gl={{ antialias: needsAntialias(), alpha: true }}
       onPointerMissed={() => setSelected(null)}
     >
-      <PerformanceMonitor onDecline={() => setLowPower(true)} />
+      {active && !still ? <Pacer lastMove={lastMove} openId={openId} onSlow={slow} /> : null}
       <Studio core={palettes[theme].core} />
       <ColourFields theme={theme} />
       <Float speed={still ? 0 : 1.3} rotationIntensity={0.2} floatIntensity={0.55}>

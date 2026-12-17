@@ -38,6 +38,14 @@ function canUseWebGL() {
   return webglSupport;
 }
 
+/**
+ * Screens at 1.5x density and up already draw smooth edges, so the scenes
+ * skip multisampling there, which saves a large share of each frame's work.
+ */
+export function needsAntialias() {
+  return window.devicePixelRatio < 1.5;
+}
+
 export type WebGLState = "pending" | "ready" | "unsupported";
 
 /**
@@ -65,17 +73,62 @@ export function useDeferredWebGL(): WebGLState {
   return state;
 }
 
+function subscribeHover(callback: () => void) {
+  const query = window.matchMedia("(hover: hover)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+/** Whether the main pointer can hover (a mouse or trackpad rather than touch). */
+export function useCanHover() {
+  return useSyncExternalStore(subscribeHover, () => window.matchMedia("(hover: hover)").matches, () => true);
+}
+
+/**
+ * Whether the visitor is engaging with the element's card (the closest
+ * `article`): hovered or holding keyboard focus.
+ */
+export function useEngaged(ref: RefObject<Element | null>) {
+  const [engaged, setEngaged] = useState(false);
+
+  useEffect(() => {
+    const host = ref.current?.closest("article") ?? ref.current;
+    if (!host) return;
+    const on = () => setEngaged(true);
+    const off = () => setEngaged(host.matches(":hover") || host.contains(document.activeElement));
+    const blur = (event: Event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (!next || !host.contains(next)) setEngaged(host.matches(":hover"));
+    };
+    host.addEventListener("pointerenter", on);
+    host.addEventListener("pointerleave", off);
+    host.addEventListener("focusin", on);
+    host.addEventListener("focusout", blur);
+    return () => {
+      host.removeEventListener("pointerenter", on);
+      host.removeEventListener("pointerleave", off);
+      host.removeEventListener("focusin", on);
+      host.removeEventListener("focusout", blur);
+    };
+  }, [ref]);
+
+  return engaged;
+}
+
 /** Whether the element is near the viewport; scenes stop rendering when it is not. */
-export function useInView(ref: RefObject<Element | null>, rootMargin = "120px") {
+export function useInView(ref: RefObject<Element | null>, rootMargin = "120px", threshold = 0) {
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin });
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(threshold > 0 ? entry.intersectionRatio >= threshold : entry.isIntersecting),
+      { rootMargin, threshold },
+    );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, rootMargin]);
+  }, [ref, rootMargin, threshold]);
 
   return inView;
 }

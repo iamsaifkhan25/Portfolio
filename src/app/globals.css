@@ -213,9 +213,11 @@ body {
 }
 
 /*
- * Glass. Chrome glass (nav, buttons, cards) is strongly translucent so the
- * ambient colour moves behind it. Reading glass (case studies, long text) stays
- * near-solid. Without backdrop-filter both fall back to opaque surfaces.
+ * Glass. Panels, buttons and cards are clear glass: a light tint and a lit rim
+ * over the paper, with no blur. Blurring plain paper changed nothing you could
+ * see but cost the GPU a pass for every panel on every scrolled frame, so only
+ * the header, which floats over the page's content, blurs (SiteShell.module.css).
+ * Reading glass (case studies, long text) stays near-solid.
  */
 .glass-panel,
 .glass-reading {
@@ -224,20 +226,14 @@ body {
   box-shadow: var(--shadow-surface);
 }
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  /* Clear glass: light catches the top-left rim and fades across the pane. */
-  .glass-panel {
-    background:
-      linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
-      var(--color-glass-bg);
-    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
-    backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
-  }
-  .glass-reading {
-    background: var(--paper-grain) 0 0 / 256px 256px, var(--color-reading-glass);
-    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(140%);
-    backdrop-filter: blur(var(--surface-blur)) saturate(140%);
-  }
+/* Clear glass: light catches the top-left rim and fades across the pane. */
+.glass-panel {
+  background:
+    linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
+    var(--color-glass-bg);
+}
+.glass-reading {
+  background: var(--paper-grain) 0 0 / 256px 256px, var(--color-reading-glass);
 }
 
 .glass-input {
@@ -271,15 +267,8 @@ body {
 .glass-btn {
   color: var(--color-primary);
   border: 1px solid var(--color-glass-border);
-  background: var(--color-raised);
+  background: linear-gradient(180deg, var(--color-glass-tint), transparent), var(--color-glass-bg);
   box-shadow: inset 0 1px 0 var(--color-glass-highlight);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-btn {
-    background: linear-gradient(180deg, var(--color-glass-tint), transparent), var(--color-glass-bg);
-    -webkit-backdrop-filter: blur(5px) saturate(var(--surface-saturate));
-    backdrop-filter: blur(5px) saturate(var(--surface-saturate));
-  }
 }
 .glass-btn:hover {
   border-color: var(--color-accent-fill);
@@ -350,6 +339,11 @@ select:focus-visible,
   background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-primary) 10%, transparent) 50%, transparent 80%);
   transform: translateX(-100%);
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Once the real content has drawn, the faded-out skeleton stops shimmering. */
+[data-ready="true"] .skeleton::after {
+  animation: none;
 }
 
 @keyframes skeleton-shimmer {
