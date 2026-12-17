@@ -97,8 +97,15 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       if (animation.playState === "running") animation.finish();
     });
     const onMotionChange = () => { if (motion.matches) finishAnimations(); };
+    // A real layout change (rotating the phone, resizing the window) would
+    // leave the frames pointing at the wrong place, so jump to the end. Height
+    // alone is ignored: on phones, locking the page's scroll shows or hides
+    // the browser's toolbar, which fires resize as the dialog starts and used
+    // to make it snap open.
+    const openWidth = window.innerWidth;
+    const onResize = () => { if (window.innerWidth !== openWidth) finishAnimations(); };
     motion.addEventListener("change", onMotionChange);
-    window.addEventListener("resize", finishAnimations);
+    window.addEventListener("resize", onResize);
 
     return () => {
       disposed.current = true;
@@ -106,7 +113,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       animations.current = [];
       snapshot.current?.remove();
       motion.removeEventListener("change", onMotionChange);
-      window.removeEventListener("resize", finishAnimations);
+      window.removeEventListener("resize", onResize);
       dialog.close();
       originalStyles.forEach(([property, value, priority]) => body.style.setProperty(property, value, priority));
       root.style.overflow = originalOverflow;
