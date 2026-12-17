@@ -9,7 +9,9 @@ import {
   duration,
   easing,
   expandedFrame,
+  openingMotion,
   playAnimation,
+  playFrames,
   previewFrame,
   previewSnapshot,
   visiblePreviewRect,
@@ -77,25 +79,33 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
     closeRef.current?.focus({ preventScroll: true });
 
     if (!motion.matches && typeof dialog.animate === "function") {
+      const opening = openingMotion(rect);
       snapshot.current = previewSnapshot(dialog, origin, rect);
-      playAnimation(animations.current, snapshot.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards", easing });
-      playAnimation(animations.current, dialog, [previewFrame(dialog, origin, rect), expandedFrame], { duration, easing });
+      playAnimation(animations.current, snapshot.current, [{ opacity: 1 }, { opacity: 0 }], { duration: opening.snapshotFade, fill: "forwards", easing: opening.easing });
+      playFrames(animations.current, dialog, previewFrame(dialog, origin, rect), expandedFrame, { duration: opening.duration, easing: opening.easing });
       playAnimation(animations.current, dialog.querySelector(`.${styles.heroImage}`), [
         { transform: "translateY(36px)", opacity: 0.65 },
         { transform: "translateY(0)", opacity: 1 },
-      ], { duration, easing });
+      ], { duration: opening.duration, easing: opening.easing });
       playAnimation(animations.current, dialog.querySelector(`.${styles.detail}`), [
         { opacity: 0, transform: "translateY(20px)" },
         { opacity: 1, transform: "none" },
-      ], { duration: 300, delay: 100, fill: "backwards", easing });
+      ], { duration: 300, delay: opening.duration - 320, fill: "backwards", easing });
     }
 
     const finishAnimations = () => animations.current.forEach((animation) => {
       if (animation.playState === "running") animation.finish();
     });
     const onMotionChange = () => { if (motion.matches) finishAnimations(); };
+    // A real layout change (rotating the phone, resizing the window) would
+    // leave the frames pointing at the wrong place, so jump to the end. Height
+    // alone is ignored: on phones, locking the page's scroll shows or hides
+    // the browser's toolbar, which fires resize as the dialog starts and used
+    // to make it snap open.
+    const openWidth = window.innerWidth;
+    const onResize = () => { if (window.innerWidth !== openWidth) finishAnimations(); };
     motion.addEventListener("change", onMotionChange);
-    window.addEventListener("resize", finishAnimations);
+    window.addEventListener("resize", onResize);
 
     return () => {
       disposed.current = true;
@@ -103,7 +113,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       animations.current = [];
       snapshot.current?.remove();
       motion.removeEventListener("change", onMotionChange);
-      window.removeEventListener("resize", finishAnimations);
+      window.removeEventListener("resize", onResize);
       dialog.close();
       originalStyles.forEach(([property, value, priority]) => body.style.setProperty(property, value, priority));
       root.style.overflow = originalOverflow;
@@ -144,10 +154,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       snapshot.current?.remove();
       snapshot.current = previewSnapshot(dialog, origin, target);
       playAnimation(animations.current, snapshot.current, [{ opacity: snapshotOpacity }, { opacity: 1 }], { duration: 240, delay: 180, fill: "both", easing });
-      const animation = playAnimation(animations.current, dialog, [
-        currentFrame,
-        previewFrame(dialog, origin, target),
-      ], { duration, easing, fill: "forwards" });
+      const animation = playFrames(animations.current, dialog, currentFrame, previewFrame(dialog, origin, target), { duration, easing, fill: "forwards" });
       playAnimation(animations.current, scrollRef.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" });
       if (animation) await animation.finished.catch(() => {});
     }
