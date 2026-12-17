@@ -14,6 +14,16 @@ import styles from "./ProjectShowcase.module.css";
 
 export const duration = 420;
 export const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+// Growing out of something as small as a crystal takes a little longer and
+// starts gently, so the eye sees it swell instead of a full-screen pop.
+const smallOrigin = 120;
+export function openingMotion(rect: DOMRect) {
+  const small = Math.max(rect.width, rect.height) < smallOrigin;
+  return small
+    ? { duration: 620, easing: "cubic-bezier(0.5, 0, 0.12, 1)", snapshotFade: 420 }
+    : { duration, easing, snapshotFade: 220 };
+}
 export const expandedFrame = { transform: "none", borderRadius: "0px", opacity: 1, clipPath: "inset(0% 0% 0% 0%)" };
 
 // The part of the card that is actually on screen. Cards inside a horizontally
@@ -52,6 +62,22 @@ export function playAnimation(animations: Animation[], element: Element | null, 
   if (!element?.animate) return;
   const animation = element.animate(frames, options);
   animations.push(animation);
+  return animation;
+}
+
+/**
+ * Animates the dialog between two frames as two animations: transform and
+ * opacity, which the browser runs on its compositor, and corners and clip,
+ * which need the main thread. Kept together, the whole effect ran on the main
+ * thread, so any busy moment (mounting the dialog, a 3D frame) froze the
+ * growth and the dialog appeared to snap open. Returns the movement animation.
+ */
+export function playFrames(animations: Animation[], dialog: Element, from: Keyframe, to: Keyframe, options: KeyframeAnimationOptions) {
+  const pick = (frame: Keyframe, keys: string[]) => Object.fromEntries(keys.map((key) => [key, frame[key]])) as Keyframe;
+  const movement = ["transform", "opacity"];
+  const shape = ["borderRadius", "clipPath"];
+  const animation = playAnimation(animations, dialog, [pick(from, movement), pick(to, movement)], options);
+  playAnimation(animations, dialog, [pick(from, shape), pick(to, shape)], options);
   return animation;
 }
 

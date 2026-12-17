@@ -9,7 +9,9 @@ import {
   duration,
   easing,
   expandedFrame,
+  openingMotion,
   playAnimation,
+  playFrames,
   previewFrame,
   previewSnapshot,
   visiblePreviewRect,
@@ -77,17 +79,18 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
     closeRef.current?.focus({ preventScroll: true });
 
     if (!motion.matches && typeof dialog.animate === "function") {
+      const opening = openingMotion(rect);
       snapshot.current = previewSnapshot(dialog, origin, rect);
-      playAnimation(animations.current, snapshot.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards", easing });
-      playAnimation(animations.current, dialog, [previewFrame(dialog, origin, rect), expandedFrame], { duration, easing });
+      playAnimation(animations.current, snapshot.current, [{ opacity: 1 }, { opacity: 0 }], { duration: opening.snapshotFade, fill: "forwards", easing: opening.easing });
+      playFrames(animations.current, dialog, previewFrame(dialog, origin, rect), expandedFrame, { duration: opening.duration, easing: opening.easing });
       playAnimation(animations.current, dialog.querySelector(`.${styles.heroImage}`), [
         { transform: "translateY(36px)", opacity: 0.65 },
         { transform: "translateY(0)", opacity: 1 },
-      ], { duration, easing });
+      ], { duration: opening.duration, easing: opening.easing });
       playAnimation(animations.current, dialog.querySelector(`.${styles.detail}`), [
         { opacity: 0, transform: "translateY(20px)" },
         { opacity: 1, transform: "none" },
-      ], { duration: 300, delay: 100, fill: "backwards", easing });
+      ], { duration: 300, delay: opening.duration - 320, fill: "backwards", easing });
     }
 
     const finishAnimations = () => animations.current.forEach((animation) => {
@@ -144,10 +147,7 @@ export default function ProjectDetailDialog({ selection, onClosed }: { selection
       snapshot.current?.remove();
       snapshot.current = previewSnapshot(dialog, origin, target);
       playAnimation(animations.current, snapshot.current, [{ opacity: snapshotOpacity }, { opacity: 1 }], { duration: 240, delay: 180, fill: "both", easing });
-      const animation = playAnimation(animations.current, dialog, [
-        currentFrame,
-        previewFrame(dialog, origin, target),
-      ], { duration, easing, fill: "forwards" });
+      const animation = playFrames(animations.current, dialog, currentFrame, previewFrame(dialog, origin, target), { duration, easing, fill: "forwards" });
       playAnimation(animations.current, scrollRef.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: "forwards" });
       if (animation) await animation.finished.catch(() => {});
     }
