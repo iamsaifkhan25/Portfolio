@@ -67,14 +67,10 @@
   transition: border-color var(--transition-feedback);
 }
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glassLayer {
-    background:
-      linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
-      var(--color-glass-bg);
-    -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
-    backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
-  }
+.glassLayer {
+  background:
+    linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
+    var(--color-glass-bg);
 }
 
 .capsule:hover .glassLayer { border-color: color-mix(in srgb, var(--color-accent-fill) 55%, var(--color-glass-border)); }
@@ -209,7 +205,7 @@
   transform-origin: top left;
 }
 
-.dialog::backdrop { background: color-mix(in srgb, var(--color-canvas) 78%, transparent); backdrop-filter: blur(6px); }
+.dialog::backdrop { background: color-mix(in srgb, var(--color-canvas) 78%, transparent); }
 .snapshot { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .dialog a:focus-visible, .dialog button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 5px; }
 .scrollArea { width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: max(3rem, env(safe-area-inset-bottom)); }

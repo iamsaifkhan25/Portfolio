@@ -9,6 +9,14 @@
   transition: max-width 450ms var(--ease-out-soft);
 }
 
+/* The header floats over the page's content, so it is the one glass that
+   still blurs what passes behind it. */
+.masthead,
+.drawerPanel {
+  -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+  backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
+}
+
 .masthead {
   transition:
     padding 450ms var(--ease-out-soft),
