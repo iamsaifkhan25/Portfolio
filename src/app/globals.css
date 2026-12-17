@@ -1,65 +1,72 @@
 @import "tailwindcss";
 
 /*
- * Two themes share one set of names. Dark is the default; the inline script in
- * layout.tsx sets data-theme="light" on <html> before first paint when the
- * visitor chose it (or their system prefers light and they never chose).
- * Indigo/violet is the ambient colour, amber the single accent, teal only marks
- * "live" status.
+ * Ink & Paper. Two themes share one set of names. Dark (the default) is warm
+ * sumi ink with paper-white text; light is cream washi paper with ink text.
+ * The inline script in layout.tsx sets data-theme="light" on <html> before
+ * first paint when the visitor chose it (or their system prefers light).
+ * Shu-iro vermilion, the red of torii gates and hanko seals, is the single
+ * accent. Murasaki, a muted traditional purple, marks small secondary details
+ * (the variable keeps its old "indigo" name). Matcha green marks "live".
  */
 @theme static {
-  --color-canvas: #070A14;
-  --color-reading: #0D1222;
-  --color-raised: #161C30;
-  --color-primary: #F4F5FA;
-  --color-body: #CBD2E1;
-  --color-muted: #9AA4B8;
-  --color-accent: #FCD34D;
-  --color-accent-fill: #FBBF24;
-  --color-on-accent: #1B1204;
-  --color-action: #FBBF24;
-  --color-indigo: #A5B4FC;
-  --color-live: #5EEAD4;
-  --color-ambient-indigo: #6366F1;
-  --color-ambient-violet: #8B5CF6;
-  --color-ambient-amber: #F59E0B;
-  --color-ambient-teal: #14B8A6;
-  --color-control: #67718A;
-  --color-glass-bg: rgb(22 28 50 / 34%);
-  --color-glass-raised: rgb(32 40 70 / 46%);
-  --color-glass-border: rgb(255 255 255 / 14%);
-  --color-glass-highlight: rgb(255 255 255 / 30%);
-  --color-glass-tint: rgb(255 255 255 / 9%);
-  --color-reading-glass: rgb(11 15 28 / 86%);
+  --color-canvas: #13110F;
+  --color-reading: #1B1815;
+  --color-raised: #25211D;
+  --color-primary: #F1EADF;
+  --color-body: #D6CDBF;
+  --color-muted: #A79E91;
+  --color-accent: #F2795B;
+  --color-accent-fill: #C83C24;
+  --color-on-accent: #FFF8F0;
+  --color-action: #C83C24;
+  --color-indigo: #BFA2D4;
+  --color-live: #9CC08A;
+  --color-ambient-indigo: #6E5480;
+  --color-ambient-violet: #8A6A9E;
+  --color-ambient-amber: #C83C24;
+  --color-ambient-teal: #7E9A6A;
+  --color-control: #7A7064;
+  --color-glass-bg: rgb(40 35 30 / 26%);
+  --color-glass-raised: rgb(52 46 40 / 40%);
+  --color-glass-border: rgb(255 244 228 / 13%);
+  --color-glass-highlight: rgb(255 246 232 / 30%);
+  --color-glass-tint: rgb(255 248 236 / 6%);
+  --color-reading-glass: rgb(24 21 18 / 90%);
+  --color-ink: #13110F;
+  --color-paper: #F1EADF;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-canvas: #EEF0F8;
-  --color-reading: #F8F9FD;
-  --color-raised: #FFFFFF;
-  --color-primary: #0E1222;
-  --color-body: #3A4157;
-  --color-muted: #555E74;
-  --color-accent: #A3480A;
-  --color-accent-fill: #F59E0B;
-  --color-on-accent: #1B1204;
-  --color-action: #F59E0B;
-  --color-indigo: #4338CA;
-  --color-live: #0F766E;
-  --color-ambient-indigo: #818CF8;
-  --color-ambient-violet: #C4B5FD;
-  --color-ambient-amber: #FCD34D;
-  --color-ambient-teal: #5EEAD4;
-  --color-control: #7A8399;
-  --color-glass-bg: rgb(255 255 255 / 38%);
-  --color-glass-raised: rgb(255 255 255 / 56%);
-  --color-glass-border: rgb(255 255 255 / 75%);
-  --color-glass-highlight: rgb(255 255 255 / 95%);
-  --color-glass-tint: rgb(255 255 255 / 30%);
-  --color-reading-glass: rgb(248 249 253 / 90%);
-  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), 0 1px 0 rgb(14 18 34 / 6%), 0 24px 60px -28px rgb(40 48 110 / 35%);
-  --ambient-strength: 70%;
+  --color-canvas: #F2ECE1;
+  --color-reading: #FAF6EE;
+  --color-raised: #FFFDF8;
+  --color-primary: #1D1A16;
+  --color-body: #3E3832;
+  --color-muted: #675E54;
+  --color-accent: #A93820;
+  --color-accent-fill: #C83C24;
+  --color-on-accent: #FFF8F0;
+  --color-action: #C83C24;
+  --color-indigo: #74468A;
+  --color-live: #4C7A3F;
+  --color-ambient-indigo: #B9A0C9;
+  --color-ambient-violet: #D3C1DD;
+  --color-ambient-amber: #E9A08C;
+  --color-ambient-teal: #A9C29A;
+  --color-control: #8A7F72;
+  --color-glass-bg: rgb(255 252 246 / 34%);
+  --color-glass-raised: rgb(255 253 248 / 52%);
+  --color-glass-border: rgb(90 68 46 / 14%);
+  --color-glass-highlight: rgb(255 255 255 / 88%);
+  --color-glass-tint: rgb(255 255 255 / 26%);
+  --color-reading-glass: rgb(250 246 238 / 92%);
+  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), 0 1px 0 rgb(60 40 20 / 5%), 0 24px 60px -30px rgb(70 48 28 / 32%);
+  --paper-grain: var(--paper-grain-light);
+  --paper-grain-opacity: 0.85;
+  --paper-light: rgb(255 255 255 / 55%);
+  --paper-edge: rgb(120 88 56 / 10%);
 }
 
 /* next/font owns the source variables on <html>; Tailwind maps them once. */
@@ -89,10 +96,21 @@
   --radius-pill: 9999px;
   --border-separator: 1px solid var(--color-glass-border);
   --border-control: 1px solid var(--color-control);
-  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), inset 0 -1px 0 rgb(255 255 255 / 4%), 0 28px 70px -24px rgb(0 0 0 / 65%);
-  --surface-blur: 28px;
-  --surface-saturate: 185%;
-  --ambient-strength: 100%;
+  --shadow-surface: inset 0 1px 0 var(--color-glass-highlight), inset 0 -1px 0 rgb(255 255 255 / 3%), 0 28px 70px -26px rgb(0 0 0 / 60%);
+  /* Clear glass: a light blur so what sits behind stays readable, like a
+     real pane, rather than frosted plastic. */
+  --surface-blur: 7px;
+  --surface-saturate: 112%;
+  /*
+   * Paper grain: fine fibres and specks from SVG noise, tiled. Ink-coloured
+   * specks on cream for light; paper-coloured specks on ink for dark.
+   */
+  --paper-grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .91 0 0 0 0 .84 0 0 0 -1.4 .9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.26'/%3E%3C/svg%3E");
+  --paper-grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .25 0 0 0 0 .17 0 0 0 -1.4 .9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+  --paper-grain: var(--paper-grain-dark);
+  --paper-grain-opacity: 0.6;
+  --paper-light: rgb(255 232 200 / 6%);
+  --paper-edge: rgb(0 0 0 / 35%);
   --transition-feedback: 160ms ease;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -207,13 +225,16 @@ body {
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  /* Clear glass: light catches the top-left rim and fades across the pane. */
   .glass-panel {
-    background: linear-gradient(135deg, var(--color-glass-tint), transparent 55%), var(--color-glass-bg);
+    background:
+      linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
+      var(--color-glass-bg);
     -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
     backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
   }
   .glass-reading {
-    background: var(--color-reading-glass);
+    background: var(--paper-grain) 0 0 / 256px 256px, var(--color-reading-glass);
     -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(140%);
     backdrop-filter: blur(var(--surface-blur)) saturate(140%);
   }
@@ -256,8 +277,8 @@ body {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-btn {
     background: linear-gradient(180deg, var(--color-glass-tint), transparent), var(--color-glass-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(var(--surface-saturate));
-    backdrop-filter: blur(20px) saturate(var(--surface-saturate));
+    -webkit-backdrop-filter: blur(5px) saturate(var(--surface-saturate));
+    backdrop-filter: blur(5px) saturate(var(--surface-saturate));
   }
 }
 .glass-btn:hover {
@@ -265,12 +286,12 @@ body {
   transform: translateY(-1px);
 }
 
-/* Liquid amber: a lit top edge over the accent fill. */
+/* Vermilion lacquer: a soft lit top edge over the accent fill. */
 .glass-btn-primary {
   color: var(--color-on-accent);
-  border: 1px solid color-mix(in srgb, var(--color-accent-fill) 60%, white);
-  background: linear-gradient(180deg, rgb(255 255 255 / 42%), rgb(255 255 255 / 0%) 55%), var(--color-action);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), 0 14px 32px -12px var(--color-accent-fill);
+  border: 1px solid color-mix(in srgb, var(--color-accent-fill) 75%, white);
+  background: linear-gradient(180deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 0%) 55%), var(--color-action);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 12px 26px -14px color-mix(in srgb, var(--color-accent-fill) 80%, transparent);
 }
 .glass-btn-primary:hover {
   filter: brightness(1.06);
@@ -319,7 +340,7 @@ select:focus-visible,
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-indigo) 10%, var(--color-canvas));
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-canvas));
 }
 
 .skeleton::after {
@@ -396,7 +417,8 @@ html.theme-switching::view-transition-new(theme-mist) {
 
 /* The mist itself: a broken band of fog riding just ahead of the new theme. */
 .theme-mist {
-  --mist-color: rgb(60 56 140 / 92%);
+  /* Going dark: a wash of sumi ink. Going light: a drift of paper-white mist. */
+  --mist-color: rgb(34 29 26 / 93%);
   position: fixed;
   inset: 0;
   z-index: 2147483647;
@@ -421,7 +443,7 @@ html.theme-switching::view-transition-new(theme-mist) {
 }
 
 :root[data-theme="light"] .theme-mist {
-  --mist-color: rgb(246 246 255 / 95%);
+  --mist-color: rgb(247 241 230 / 96%);
 }
 
 @media (prefers-reduced-motion: reduce) {

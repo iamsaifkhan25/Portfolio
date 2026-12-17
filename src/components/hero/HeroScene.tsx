@@ -20,34 +20,34 @@ const palettes: Record<Theme, {
   crystals: string[];
   blending: typeof AdditiveBlending | typeof NormalBlending;
 }> = {
+  // Ink & Paper: warm sumi night with a vermilion heart. Fields are faint ink washes, not glows.
   dark: {
-    canvas: "#070A14",
-    attenuation: "#C7D2FE",
-    core: "#FBBF24",
-    glow: 0.6,
-    light: 8,
+    canvas: "#13110F",
+    attenuation: "#F1E4D0",
+    core: "#E8704F",
+    glow: 0.14,
+    light: 1.6,
     fields: [
-      { color: "#4F46E5", opacity: 0.95, position: [-2.4, 1.3, -3], size: 7.5 },
-      { color: "#7C3AED", opacity: 0.85, position: [2.3, -1.1, -3.2], size: 7 },
-      { color: "#F59E0B", opacity: 0.5, position: [0.3, -1.9, -2.6], size: 4.6 },
-      { color: "#14B8A6", opacity: 0.35, position: [2.6, 2.2, -3.4], size: 4 },
+      { color: "#6E5480", opacity: 0.4, position: [-2.4, 1.3, -3], size: 7.5 },
+      { color: "#8A3A28", opacity: 0.2, position: [2.3, -1.1, -3.2], size: 7 },
+      { color: "#C9A24A", opacity: 0.1, position: [0.3, -1.9, -2.6], size: 4.6 },
     ],
-    crystals: ["#C7D2FE", "#FDE68A", "#99F6E4", "#DDD6FE", "#FBCFE8", "#BFDBFE", "#C4B5FD", "#FED7AA", "#A7F3D0", "#E9D5FF"],
+    // Traditional colours: shu, murasaki, kin, ai, matcha, sakura, kurenai, yamabuki, sora, sumi.
+    crystals: ["#E0573A", "#A884C0", "#D9B45A", "#6F93B8", "#9CB87C", "#EBB5AC", "#D2454B", "#EDB04A", "#8DB8CC", "#A39A8F"],
     blending: AdditiveBlending,
   },
   light: {
-    canvas: "#EEF0F8",
-    attenuation: "#E0E7FF",
-    core: "#F59E0B",
-    glow: 0.22,
-    light: 2,
+    canvas: "#F2ECE1",
+    attenuation: "#F3E6D4",
+    core: "#C83C24",
+    glow: 0.16,
+    light: 1.6,
     fields: [
-      { color: "#818CF8", opacity: 0.55, position: [-2.4, 1.3, -3], size: 7.5 },
-      { color: "#C4B5FD", opacity: 0.6, position: [2.3, -1.1, -3.2], size: 7 },
-      { color: "#FCD34D", opacity: 0.55, position: [0.3, -1.9, -2.6], size: 4.6 },
-      { color: "#5EEAD4", opacity: 0.35, position: [2.6, 2.2, -3.4], size: 4 },
+      { color: "#C9B3D6", opacity: 0.4, position: [-2.4, 1.3, -3], size: 7.5 },
+      { color: "#E9B5A3", opacity: 0.32, position: [2.3, -1.1, -3.2], size: 7 },
+      { color: "#E6CC8C", opacity: 0.26, position: [0.3, -1.9, -2.6], size: 4.6 },
     ],
-    crystals: ["#A5B4FC", "#FCD34D", "#5EEAD4", "#C4B5FD", "#F9A8D4", "#93C5FD", "#A78BFA", "#FDBA74", "#6EE7B7", "#D8B4FE"],
+    crystals: ["#C83C24", "#74468A", "#B8902E", "#3A5F84", "#6E8C4E", "#D98E84", "#B7282E", "#D99A2B", "#5F93AE", "#5E564E"],
     blending: NormalBlending,
   },
 };
@@ -127,14 +127,14 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
           roughness={0.04}
           thickness={1.15}
           ior={1.45}
-          chromaticAberration={0.16}
+          chromaticAberration={0.06}
           anisotropicBlur={0.12}
           distortion={0.5}
           distortionScale={0.45}
           temporalDistortion={still ? 0 : 0.14}
           clearcoat={1}
           clearcoatRoughness={0.06}
-          iridescence={0.65}
+          iridescence={0.25}
           iridescenceIOR={1.3}
           iridescenceThicknessRange={[100, 600]}
           attenuationColor={palette.attenuation}
@@ -143,7 +143,7 @@ function Orb({ theme, pointer, lowPower, still }: { theme: Theme; pointer: Point
         />
       </mesh>
       <mesh>
-        <sphereGeometry args={[theme === "light" ? 0.1 : 0.17, 48, 48]} />
+        <sphereGeometry args={[0.1, 48, 48]} />
         <meshBasicMaterial color={palette.core} toneMapped={false} />
       </mesh>
       <sprite scale={1.5}>
@@ -289,7 +289,7 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
             roughness={0.08}
             ior={1.5}
             clearcoat={1}
-            iridescence={0.5}
+            iridescence={0.3}
             envMapIntensity={1.6}
           />
         );
@@ -369,7 +369,7 @@ function Studio({ core }: { core: string }) {
       <Lightformer form="rect" intensity={4} position={[0, 5, -1]} rotation-x={Math.PI / 2} scale={[10, 3, 1]} />
       <Lightformer form="rect" intensity={2.5} position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[3, 8, 1]} />
       <Lightformer form="rect" intensity={1.5} position={[5, -1, 2]} rotation-y={-Math.PI / 2} scale={[3, 6, 1]} />
-      <Lightformer form="ring" color={core} intensity={3} position={[3, -3, 4]} scale={2} />
+      <Lightformer form="ring" color={core} intensity={1.5} position={[3, -3, 4]} scale={2} />
       <Lightformer form="circle" intensity={2} position={[-2, 3, 5]} scale={1.2} />
     </Environment>
   );

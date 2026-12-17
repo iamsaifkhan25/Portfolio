@@ -69,7 +69,9 @@
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glassLayer {
-    background: linear-gradient(140deg, var(--color-glass-tint), transparent 50%), var(--color-glass-bg);
+    background:
+      linear-gradient(155deg, var(--color-glass-tint), transparent 38%, transparent 78%, color-mix(in srgb, var(--color-glass-tint) 60%, transparent)),
+      var(--color-glass-bg);
     -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
     backdrop-filter: blur(var(--surface-blur)) saturate(var(--surface-saturate));
   }
@@ -112,12 +114,12 @@
   margin-bottom: 0.75rem;
   padding: 0.3rem 0.75rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgb(196 181 253 / 40%);
+  border: 1px solid rgb(191 162 212 / 34%);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #FCD34D;
+  color: #F2795B;
 }
 
 .category { font-size: var(--type-metadata-size); font-weight: 600; color: var(--color-accent); }
@@ -125,9 +127,10 @@
 .summary { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.7; color: var(--color-body); }
 .capsuleFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: auto; padding-top: 1.5rem; }
 .status { font-size: var(--type-metadata-size); color: var(--color-body); }
-.status::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.5rem; border-radius: 50%; background: var(--color-indigo); vertical-align: middle; }
-.status[data-status="live"]::before { background: var(--color-live); box-shadow: 0 0 10px var(--color-live); }
-.status[data-status="in-development"]::before { background: var(--color-accent-fill); box-shadow: 0 0 10px var(--color-accent-fill); }
+/* Status dots: matcha for live, murasaki for in progress, ink grey otherwise. */
+.status::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.5rem; border-radius: 50%; background: var(--color-control); vertical-align: middle; }
+.status[data-status="live"]::before { background: var(--color-live); }
+.status[data-status="in-development"]::before { background: var(--color-indigo); }
 .explore { display: inline-flex; align-items: center; gap: 0.3rem; font-size: var(--type-metadata-size); font-weight: 600; color: var(--color-primary); }
 .capsule:hover .explore { color: var(--color-accent); }
 
@@ -143,17 +146,23 @@
   transition: opacity 300ms ease;
 }
 
-/* EchoScape: a darker, deeper card that frames the experience like a window. */
+/* EchoScape: a darker, deeper card that frames the experience like a window
+   at night, lit by murasaki from above and a vermilion lantern below. */
 .capsuleSlot[data-world] .glassLayer {
-  border-color: rgb(196 181 253 / 38%);
+  border-color: rgb(191 162 212 / 28%);
   background:
-    radial-gradient(80% 70% at 20% 0%, rgb(124 58 237 / 55%), transparent 70%),
-    radial-gradient(50% 60% at 95% 100%, rgb(251 191 36 / 20%), transparent 70%),
-    linear-gradient(180deg, #140B29, #07050F);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 40px 90px -30px rgb(124 58 237 / 75%);
+    radial-gradient(80% 70% at 20% 0%, rgb(116 70 138 / 42%), transparent 70%),
+    radial-gradient(50% 60% at 95% 100%, rgb(200 60 36 / 18%), transparent 70%),
+    linear-gradient(180deg, #1B1519, #0D0B0A);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 36px 80px -34px rgb(74 44 92 / 70%);
 }
-.capsuleSlot[data-world] .capsuleInfo { --color-primary: #FFFFFF; --color-body: #DCD6F7; --color-accent: #FCD34D; --color-indigo: #C4B5FD; }
-.capsuleSlot[data-world] .preview { border-color: rgb(251 191 36 / 40%); box-shadow: 0 0 50px -10px rgb(251 191 36 / 45%), 0 30px 40px -26px rgb(0 0 0 / 70%); }
+.capsuleSlot[data-world] .capsuleInfo { --color-primary: #FFF8F0; --color-body: #DED3E2; --color-accent: #F2795B; --color-indigo: #BFA2D4; --color-control: #8E8190; }
+.capsuleSlot[data-world] .preview {
+  /* Its scene is drawn for the dark, so the window stays night in both themes. */
+  background: radial-gradient(70% 90% at 50% 40%, rgb(110 84 128 / 30%), transparent 70%), #120E12;
+  border-color: rgb(242 121 91 / 32%);
+  box-shadow: 0 0 40px -14px rgb(200 60 36 / 40%), 0 30px 40px -26px rgb(0 0 0 / 70%);
+}
 
 @media (width >= 768px) {
   .capsuleSlot[data-wide] { grid-column: 1 / -1; }
@@ -195,7 +204,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: var(--color-reading);
+  background: var(--paper-grain) 0 0 / 256px 256px, var(--color-reading);
   color: var(--color-body);
   transform-origin: top left;
 }
