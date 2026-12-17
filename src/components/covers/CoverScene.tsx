@@ -15,14 +15,16 @@ const tones: Record<Theme, {
   indigo: string;
   violet: string;
   glass: string;
+  line: string;
   blending: typeof AdditiveBlending | typeof NormalBlending;
   field: number;
   core: number;
   light: number;
 }> = {
-  dark: { canvas: "#0D1222", accent: "#FBBF24", indigo: "#6366F1", violet: "#8B5CF6", glass: "#E0E7FF", blending: AdditiveBlending, field: 0.8, core: 0.16, light: 5 },
-  // On a pale canvas, tint the glass so it reads as glass rather than frosted white.
-  light: { canvas: "#F8F9FD", accent: "#F59E0B", indigo: "#818CF8", violet: "#C4B5FD", glass: "#D7DCFB", blending: NormalBlending, field: 0.55, core: 0.11, light: 1.2 },
+  // Ink & Paper: vermilion accent, murasaki and kin-gold details, warm clear glass.
+  dark: { canvas: "#13110F", accent: "#E0573A", indigo: "#A884C0", violet: "#C9A24A", glass: "#F1E6D6", line: "#EADFCF", blending: AdditiveBlending, field: 0.3, core: 0.16, light: 4 },
+  // On paper, a faint warm tint keeps the glass reading as glass rather than frosted white.
+  light: { canvas: "#F2ECE1", accent: "#C83C24", indigo: "#8E62A6", violet: "#C99A3A", glass: "#EFE4D4", line: "#B9A58E", blending: NormalBlending, field: 0.16, core: 0.11, light: 1.2 },
 };
 
 function Fields({ theme }: { theme: Theme }) {
@@ -56,12 +58,12 @@ function Glass({ theme, thickness = 0.6 }: { theme: Theme; thickness?: number })
       roughness={0.05}
       thickness={thickness}
       ior={1.45}
-      chromaticAberration={0.12}
+      chromaticAberration={0.06}
       distortion={0.25}
       distortionScale={0.4}
       temporalDistortion={0}
       clearcoat={1}
-      iridescence={0.5}
+      iridescence={0.2}
       color={tone.glass}
       envMapIntensity={1.3}
     />
@@ -98,7 +100,7 @@ function Orbit({ theme }: { theme: Theme }) {
               return (
                 <mesh key={node} position={[Math.cos(angle) * radius, Math.sin(angle) * radius, 0]}>
                   <sphereGeometry args={[0.07, 20, 20]} />
-                  <meshBasicMaterial color={node === 0 && ring === 0 ? tone.accent : "#E0E7FF"} toneMapped={false} />
+                  <meshBasicMaterial color={node === 0 && ring === 0 ? tone.accent : tone.line} toneMapped={false} />
                 </mesh>
               );
             })}
@@ -118,13 +120,13 @@ function Documents({ theme }: { theme: Theme }) {
         <group key={z} position={[-0.35 + i * 0.3, 0.25 - i * 0.18, z]}>
           <RoundedBox args={[1.9, 1.3, 0.07]} radius={0.06} smoothness={4}>
             {/* Thin sheets: physical transmission avoids edge streaks from the refraction buffer. */}
-            <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.15} roughness={0.12} ior={1.4} clearcoat={1} iridescence={0.35} envMapIntensity={theme === "light" ? 1 : 1.4} />
+            <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.15} roughness={0.12} ior={1.4} clearcoat={1} iridescence={0.2} envMapIntensity={theme === "light" ? 1 : 1.4} />
           </RoundedBox>
           {i === 2
             ? [0.32, 0.1, -0.12].map((y, line) => (
                 <mesh key={y} position={[-0.25 + (line === 2 ? -0.1 : 0), y, 0.05]}>
                   <boxGeometry args={[line === 2 ? 0.9 : 1.1, 0.07, 0.02]} />
-                  <meshBasicMaterial color={line === 2 ? tone.accent : theme === "light" ? "#A5B4FC" : "#E0E7FF"} toneMapped={false} />
+                  <meshBasicMaterial color={line === 2 ? tone.accent : tone.line} toneMapped={false} />
                 </mesh>
               ))
             : null}
@@ -137,11 +139,11 @@ function Documents({ theme }: { theme: Theme }) {
         </mesh>
         <mesh position={[-0.06, -0.02, 0.05]} rotation={[0, 0, Math.PI / 4]}>
           <boxGeometry args={[0.13, 0.04, 0.02]} />
-          <meshBasicMaterial color="#1B1204" />
+          <meshBasicMaterial color="#2A0F08" />
         </mesh>
         <mesh position={[0.05, 0.03, 0.05]} rotation={[0, 0, -Math.PI / 3.2]}>
           <boxGeometry args={[0.24, 0.04, 0.02]} />
-          <meshBasicMaterial color="#1B1204" />
+          <meshBasicMaterial color="#2A0F08" />
         </mesh>
       </group>
     </group>
@@ -172,7 +174,7 @@ function Blocks({ theme }: { theme: Theme }) {
               ) : faded.has(i) ? (
                 <meshBasicMaterial color={tone.indigo} wireframe transparent opacity={0.35} />
               ) : (
-                <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.4} roughness={0.08} ior={1.45} clearcoat={1} iridescence={0.4} attenuationColor={tone.indigo} attenuationDistance={1.4} envMapIntensity={theme === "light" ? 1 : 1.5} />
+                <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.4} roughness={0.08} ior={1.45} clearcoat={1} iridescence={0.2} attenuationColor={tone.indigo} attenuationDistance={1.4} envMapIntensity={theme === "light" ? 1 : 1.5} />
               )}
             </RoundedBox>
           </group>
@@ -190,9 +192,9 @@ function Cards({ theme }: { theme: Theme }) {
     if (top.current) top.current.rotation.y = Math.sin(clock.elapsedTime * 0.7) * 0.9;
   });
   const glass = (
-    <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.2} roughness={0.1} ior={1.4} clearcoat={1} iridescence={0.4} envMapIntensity={theme === "light" ? 1 : 1.4} />
+    <meshPhysicalMaterial color={tone.glass} transmission={1} thickness={0.2} roughness={0.1} ior={1.4} clearcoat={1} iridescence={0.2} envMapIntensity={theme === "light" ? 1 : 1.4} />
   );
-  const line = theme === "light" ? "#A5B4FC" : "#E0E7FF";
+  const line = tone.line;
   return (
     <group rotation={[0.2, -0.25, 0]} position={[0, -0.1, 0]}>
       {[-0.42, -0.14].map((angle, i) => (
@@ -226,7 +228,7 @@ function Frost({ theme }: { theme: Theme }) {
   const tone = tones[theme];
   const blobs = useRef<(Mesh | null)[]>([]);
   const background = useMemo(() => new Color(tone.canvas), [tone.canvas]);
-  const colours = ["#F472B6", tone.indigo, "#2DD4BF", tone.accent];
+  const colours = ["#E59A92", tone.indigo, "#7FA36A", tone.accent];
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     blobs.current.forEach((blob, i) => {
@@ -255,7 +257,7 @@ function Frost({ theme }: { theme: Theme }) {
           chromaticAberration={0.06}
           anisotropicBlur={0.4}
           clearcoat={1}
-          color={theme === "light" ? "#FFFFFF" : "#E0E7FF"}
+          color={theme === "light" ? "#FFFFFF" : "#F1E6D6"}
           envMapIntensity={1.2}
         />
       </RoundedBox>
@@ -294,7 +296,7 @@ function Budget({ theme }: { theme: Theme }) {
           {i === 2 ? (
             <meshStandardMaterial color={tone.accent} emissive={tone.accent} emissiveIntensity={0.9} roughness={0.25} />
           ) : (
-            <meshPhysicalMaterial color={i % 2 ? tone.violet : tone.indigo} transmission={0.9} thickness={0.4} roughness={0.1} clearcoat={1} iridescence={0.4} envMapIntensity={1.3} />
+            <meshPhysicalMaterial color={i % 2 ? tone.violet : tone.indigo} transmission={0.9} thickness={0.4} roughness={0.1} clearcoat={1} iridescence={0.2} envMapIntensity={1.3} />
           )}
         </mesh>
       ))}
@@ -307,10 +309,10 @@ function Budget({ theme }: { theme: Theme }) {
 function Rings() {
   const ring = useRef<Mesh>(null);
   const bars = useRef<(Mesh | null)[]>([]);
-  const background = useMemo(() => new Color("#0B0717"), []);
+  const background = useMemo(() => new Color("#120E12"), []);
   const count = 36;
   const colours = useMemo(() => Array.from({ length: count }, (_, i) => {
-    const colour = new Color("#8B5CF6").lerp(new Color(i % 3 === 0 ? "#2DD4BF" : "#FBBF24"), (Math.sin((i / count) * Math.PI * 2) + 1) / 2);
+    const colour = new Color("#8E6AAE").lerp(new Color(i % 3 === 0 ? "#D9B45A" : "#E0573A"), (Math.sin((i / count) * Math.PI * 2) + 1) / 2);
     return `#${colour.getHexString()}`;
   }), []);
   useFrame(({ clock }) => {
@@ -337,18 +339,18 @@ function Rings() {
           roughness={0.05}
           thickness={0.8}
           ior={1.5}
-          chromaticAberration={0.3}
+          chromaticAberration={0.16}
           distortion={0.3}
           distortionScale={0.4}
           temporalDistortion={0}
-          iridescence={1}
+          iridescence={0.45}
           iridescenceIOR={1.3}
           clearcoat={1}
-          color="#C4B5FD"
+          color="#E6D6EE"
           envMapIntensity={1.6}
         />
       </mesh>
-      <pointLight color="#8B5CF6" intensity={4} distance={4} />
+      <pointLight color="#A884C0" intensity={4} distance={4} />
       {colours.map((colour, i) => {
         const angle = (i / count) * Math.PI * 2;
         return (
