@@ -109,7 +109,7 @@ export default function Navbar() {
     <nav ref={navRef} aria-label="Main navigation" className={styles.nav} data-scrolled={scrolled || undefined}>
       <div className={`glass-panel ${styles.masthead}`}>
         <Link href="/" className={styles.identity}>
-          <span className={styles.mark} aria-hidden="true" />
+          <span className={styles.mark} aria-hidden="true">S</span>
           Saif Khan
         </Link>
         <div className={styles.actions}>

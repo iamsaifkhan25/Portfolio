@@ -22,9 +22,10 @@ export default async function Image() {
           justifyContent: "center",
           alignItems: "flex-start",
           padding: "80px",
-          background: "#030712",
+          // Ink & Paper: warm sumi ink with paper-white type and one vermilion seal.
+          background: "#13110F",
           backgroundImage:
-            "radial-gradient(circle at 15% 20%, rgba(99,102,241,0.35), transparent 45%), radial-gradient(circle at 85% 80%, rgba(139,92,246,0.28), transparent 45%)",
+            "radial-gradient(ellipse at 50% -10%, rgba(255,232,200,0.08), transparent 60%), radial-gradient(circle at 90% 100%, rgba(116,70,138,0.18), transparent 45%)",
           fontFamily: "sans-serif",
         }}
       >
@@ -43,17 +44,18 @@ export default async function Image() {
               justifyContent: "center",
               width: 64,
               height: 64,
-              borderRadius: "9999px",
-              background: "rgba(99,102,241,0.12)",
-              border: "2px solid rgba(129,140,248,0.5)",
-              color: "#a5b4fc",
-              fontSize: 26,
-              fontWeight: 700,
+              borderRadius: 10,
+              background: "#C83C24",
+              boxShadow: "inset 0 0 0 4px #C83C24, inset 0 0 0 6px rgba(255,248,240,0.85)",
+              color: "#FFF8F0",
+              fontSize: 40,
+              fontFamily: "serif",
+              transform: "rotate(-4deg)",
             }}
           >
-            SK
+            S
           </div>
-          <div style={{ display: "flex", fontSize: 28, color: "#a5b4fc", fontWeight: 600, letterSpacing: 2 }}>
+          <div style={{ display: "flex", fontSize: 28, color: "#A79E91", fontWeight: 600, letterSpacing: 2 }}>
             SAIFKHANS.NETLIFY.APP
           </div>
         </div>
@@ -62,7 +64,7 @@ export default async function Image() {
             display: "flex",
             fontSize: 84,
             fontWeight: 800,
-            color: "#ffffff",
+            color: "#F1EADF",
             lineHeight: 1.1,
           }}
         >
@@ -74,7 +76,7 @@ export default async function Image() {
             fontSize: 40,
             fontWeight: 600,
             marginTop: 16,
-            color: "#c7d2fe",
+            color: "#F2795B",
           }}
         >
           I build things I&apos;m curious about.
@@ -84,7 +86,7 @@ export default async function Image() {
             display: "flex",
             fontSize: 26,
             marginTop: 32,
-            color: "#94a3b8",
+            color: "#D6CDBF",
             maxWidth: 900,
           }}
         >
