@@ -335,6 +335,95 @@ select:focus-visible,
   to { transform: translateX(100%); }
 }
 
+/*
+ * Theme switch: a wave of mist rolls out from the toggle (themeTransition.ts).
+ * The page is snapshotted, the theme flips, and the new theme is revealed
+ * behind the mist's front through a lumpy, growing mask over the snapshot.
+ */
+@property --mist-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* A gentle start that keeps rolling, so the front is visible the whole way. */
+:root {
+  --mist-ease: cubic-bezier(0.35, 0.15, 0.55, 0.95);
+}
+
+@keyframes mist-reveal {
+  from { --mist-r: 0px; }
+  to { --mist-r: var(--mist-end); }
+}
+
+@keyframes mist-drift {
+  to { mask-position: 140px -90px, -120px 70px; }
+}
+
+@keyframes mist-fade {
+  0%, 72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Colours change at once under the mist instead of easing on their own. */
+html.theme-switching *:not([data-theme-icon]),
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Three offset circles grow at slightly different rates, so the edge of the
+   revealed theme is uneven like a rolling bank of fog. */
+html.theme-switching::view-transition-new(root) {
+  animation: mist-reveal var(--mist-duration, 1200ms) var(--mist-ease) both;
+  mask-image:
+    radial-gradient(circle at var(--mist-x) var(--mist-y), #000 calc(var(--mist-r) - var(--mist-fringe)), transparent calc(var(--mist-r) - var(--mist-fringe) * 0.2)),
+    radial-gradient(circle at calc(var(--mist-x) - var(--mist-fringe) * 0.3) calc(var(--mist-y) + var(--mist-fringe) * 0.2), #000 calc(var(--mist-r) * 0.9 - var(--mist-fringe) * 0.9), transparent calc(var(--mist-r) * 0.9)),
+    radial-gradient(circle at calc(var(--mist-x) + var(--mist-fringe) * 0.15) calc(var(--mist-y) + var(--mist-fringe) * 0.4), #000 calc(var(--mist-r) * 0.82 - var(--mist-fringe) * 0.75), transparent calc(var(--mist-r) * 0.82));
+  mask-repeat: no-repeat;
+}
+
+html.theme-switching::view-transition-group(theme-mist),
+html.theme-switching::view-transition-new(theme-mist) {
+  animation: none;
+}
+
+/* The mist itself: a broken band of fog riding just ahead of the new theme. */
+.theme-mist {
+  --mist-color: rgb(60 56 140 / 92%);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  view-transition-name: theme-mist;
+  background:
+    radial-gradient(
+      circle at var(--mist-x) var(--mist-y),
+      transparent calc(var(--mist-r) - var(--mist-fringe) * 1.45),
+      color-mix(in srgb, var(--mist-color) 55%, transparent) calc(var(--mist-r) - var(--mist-fringe) * 0.8),
+      var(--mist-color) calc(var(--mist-r) - var(--mist-fringe) * 0.36),
+      color-mix(in srgb, var(--mist-color) 45%, transparent) calc(var(--mist-r) - var(--mist-fringe) * 0.05),
+      transparent calc(var(--mist-r) + var(--mist-fringe) * 0.27)
+    );
+  mask-image: var(--mist-noise), var(--mist-noise);
+  mask-size: 380px 380px, 230px 230px;
+  mask-composite: add;
+  animation:
+    mist-reveal var(--mist-duration, 1200ms) var(--mist-ease) both,
+    mist-drift var(--mist-duration, 1200ms) linear both,
+    mist-fade var(--mist-duration, 1200ms) ease-out both;
+}
+
+:root[data-theme="light"] .theme-mist {
+  --mist-color: rgb(246 246 255 / 95%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
