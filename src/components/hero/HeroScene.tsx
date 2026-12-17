@@ -225,7 +225,8 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
   }, [gl]);
 
   // A still scene only draws on demand, so redraw when the highlight moves.
-  useEffect(() => { invalidate(); }, [highlighted, openId, invalidate]);
+  // While a project is open the dialog covers the scene: draw nothing.
+  useEffect(() => { if (!openId) invalidate(); }, [highlighted, openId, invalidate]);
 
   // Projects a crystal's centre onto the page.
   const locate = useCallback<CrystalLocator>((id) => {
@@ -259,9 +260,7 @@ function Crystals({ theme, projects, still, focusedId, openId, onLocator, select
       const radius = 2.05 + (i % 2) * 0.14;
       crystal.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, Math.sin(angle * 2) * 0.15);
       const lit = projects[i]?.id === highlighted;
-      // The open project's crystal has become the dialog; it grows back on close.
-      const open = projects[i]?.id === openId;
-      const scale = crystal.scale.x + ((open ? 0 : lit ? 1.5 : 1) * size - crystal.scale.x) * ease;
+      const scale = crystal.scale.x + ((lit ? 1.5 : 1) * size - crystal.scale.x) * ease;
       crystal.scale.setScalar(scale);
       const body = crystal.children[0];
       if (body) {
@@ -383,10 +382,11 @@ function Studio({ core }: { core: string }) {
 // Paces the scene instead of drawing every display frame. While the visitor
 // moves the pointer the scene runs at up to 60 fps; at rest the orb only
 // drifts, so 30 fps looks the same at half the GPU work. Once a project's
-// dialog has covered the page the scene stops until it closes. If the device
-// cannot keep up, the scene switches to its low-power settings.
+// dialog opens the scene stops at once, frozen with its crystal where the
+// dialog grew from, so the dialog's animation has the GPU to itself; the
+// dialog shrinks back onto that crystal and the scene carries on. If the
+// device cannot keep up, the scene switches to its low-power settings.
 const busyFor = 2500;
-const settleFor = 1200;
 
 function Pacer({ lastMove, openId, onSlow }: { lastMove: RefObject<number>; openId: string | null; onSlow: () => void }) {
   const invalidate = useThree((state) => state.invalidate);
@@ -394,7 +394,7 @@ function Pacer({ lastMove, openId, onSlow }: { lastMove: RefObject<number>; open
   useFrame(() => { drawn.current++; });
 
   useEffect(() => {
-    const openedAt = openId ? performance.now() : 0;
+    if (openId) return;
     let id = 0;
     let last = 0;
     let windowStart = performance.now();
@@ -403,8 +403,7 @@ function Pacer({ lastMove, openId, onSlow }: { lastMove: RefObject<number>; open
     drawn.current = 0;
     const tick = (now: number) => {
       id = requestAnimationFrame(tick);
-      if (openId && now - openedAt > settleFor) return;
-      const fps = now - lastMove.current < busyFor || openId ? 60 : 30;
+      const fps = now - lastMove.current < busyFor ? 60 : 30;
       if (now - last < 1000 / fps - 2) return;
       last = now;
       wanted++;
