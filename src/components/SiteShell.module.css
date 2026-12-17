@@ -138,6 +138,24 @@
   border-color: var(--color-accent-fill);
 }
 
+/* Sun shows in dark mode (to switch to light), moon in light mode. */
+.themeIcon {
+  grid-area: 1 / 1;
+  transition:
+    transform 700ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 350ms ease;
+}
+
+:global(:root[data-theme="light"]) .sunIcon,
+:global(:root:not([data-theme="light"])) .moonIcon {
+  opacity: 0;
+  transform: rotate(-150deg) scale(0.3);
+}
+
+:global(:root:not([data-theme="light"])) .moonIcon {
+  transform: rotate(150deg) scale(0.3);
+}
+
 .themeToggle:active {
   transform: rotate(-20deg) scale(0.94);
 }
