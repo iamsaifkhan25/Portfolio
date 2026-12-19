@@ -354,11 +354,16 @@ select:focus-visible,
  * Theme switch: a wave of mist rolls out from the toggle (themeTransition.ts).
  * The page is snapshotted, the theme flips, and the new theme is revealed
  * behind the mist's front through a lumpy, growing mask over the snapshot.
+ *
+ * --mist-p is the wave's progress, 0 to 1. The keyframes animate this plain
+ * number and each layer turns it into a radius (--mist-r). Firefox will not
+ * interpolate a registered property towards a var() keyframe (it jumps at the
+ * halfway point instead), so the keyframes must hold literal values.
  */
-@property --mist-r {
-  syntax: "<length>";
+@property --mist-p {
+  syntax: "<number>";
   inherits: true;
-  initial-value: 0px;
+  initial-value: 0;
 }
 
 /* A gentle start that keeps rolling, so the front is visible the whole way. */
@@ -367,8 +372,8 @@ select:focus-visible,
 }
 
 @keyframes mist-reveal {
-  from { --mist-r: 0px; }
-  to { --mist-r: var(--mist-end); }
+  from { --mist-p: 0; }
+  to { --mist-p: 1; }
 }
 
 @keyframes mist-drift {
@@ -396,6 +401,7 @@ html.theme-switching::view-transition-new(root) {
 /* Three offset circles grow at slightly different rates, so the edge of the
    revealed theme is uneven like a rolling bank of fog. */
 html.theme-switching::view-transition-new(root) {
+  --mist-r: calc(var(--mist-end) * var(--mist-p));
   animation: mist-reveal var(--mist-duration, 1200ms) var(--mist-ease) both;
   mask-image:
     radial-gradient(circle at var(--mist-x) var(--mist-y), #000 calc(var(--mist-r) - var(--mist-fringe)), transparent calc(var(--mist-r) - var(--mist-fringe) * 0.2)),
@@ -418,6 +424,7 @@ html.theme-switching::view-transition-new(theme-mist) {
   z-index: 2147483647;
   pointer-events: none;
   view-transition-name: theme-mist;
+  --mist-r: calc(var(--mist-end) * var(--mist-p));
   background:
     radial-gradient(
       circle at var(--mist-x) var(--mist-y),
