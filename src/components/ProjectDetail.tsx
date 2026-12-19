@@ -84,6 +84,17 @@ export default function ProjectDetail({ project }: { project: Project }) {
         </section>
       ) : null}
 
+      {/* Closed by default; its lazy images only download once a visitor opens it. */}
+      {project.previousVersion?.screenshots.length ? (
+        <details className={styles.previousVersion}>
+          <summary>{project.previousVersion.label}</summary>
+          <div className={styles.previousVersionBody}>
+            <p>{project.previousVersion.note}</p>
+            {project.previousVersion.screenshots.map((screenshot) => <ProjectFigure key={screenshot.src} screenshot={screenshot} />)}
+          </div>
+        </details>
+      ) : null}
+
       <section>
         <h3>Behind the Build</h3>
         <div className={styles.paragraphs}>

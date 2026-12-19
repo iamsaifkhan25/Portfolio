@@ -25,6 +25,15 @@ export interface ProjectVideo {
   readonly title?: string;
 }
 
+/** Screenshots of an earlier version, shown in a collapsed section of the project dialog. */
+export interface ProjectPreviousVersion {
+  /** Text of the toggle that opens the section. */
+  readonly label: string;
+  /** One line of context shown above the screenshots. */
+  readonly note: string;
+  readonly screenshots: readonly ProjectImage[];
+}
+
 export interface ProjectPipeline {
   readonly title: string;
   readonly stages: readonly { readonly label: string; readonly detail: string }[];
@@ -49,6 +58,7 @@ export interface Project {
   readonly coverImage?: ProjectImage;
   readonly screenshots?: readonly ProjectImage[];
   readonly videos?: readonly ProjectVideo[];
+  readonly previousVersion?: ProjectPreviousVersion;
   readonly pipeline?: ProjectPipeline;
   readonly caseStudy: {
     readonly story: readonly string[];
@@ -226,6 +236,36 @@ export const projects: readonly Project[] = [
         caption: "The library adds search, mode filters, date grouping, and backup and restore. It still lives only in the current browser. Both decks were imported for these captures.",
       },
     ],
+    previousVersion: {
+      label: "View the old site (before the December 2026 revamp)",
+      note: "These captures show Open Study Deck before the revamp, with the original home page, workspace, and library.",
+      screenshots: [
+        {
+          src: "/projects/open-study-deck/before-revamp/home.webp",
+          title: "Old home page",
+          alt: "The earlier Open Study Deck home page with Launch Workstation and Configure API Key controls.",
+          width: 1600,
+          height: 785,
+          caption: "The earlier home page introduced guest access and the browser-first study workspace.",
+        },
+        {
+          src: "/projects/open-study-deck/before-revamp/generated-workspace.webp",
+          title: "Old workspace with a generated deck",
+          alt: "The earlier Open Study Deck workspace in guest mode, with a Rental Magica Wikipedia URL in the text input and a generated summary card beside the study-mode controls.",
+          width: 1600,
+          height: 770,
+          caption: "The earlier workspace with a generated summary card and controls for summaries, explanations, outlines, and flashcards.",
+        },
+        {
+          src: "/projects/open-study-deck/before-revamp/library.webp",
+          title: "Old study library",
+          alt: "The earlier Study Library showing two locally saved Rental Magica decks: summary bullets and question-and-answer flashcards.",
+          width: 1600,
+          height: 775,
+          caption: "The earlier browser library, which listed saved decks without search, filters, or backup.",
+        },
+      ],
+    },
   },
   {
     id: "echoscape-labs",
