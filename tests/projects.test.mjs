@@ -20,7 +20,8 @@ test("every project has a known status and a complete case study", () => {
 
 test("every image exists in public/ and has alt text and dimensions", () => {
   for (const project of projects) {
-    for (const image of [project.coverImage, ...(project.screenshots ?? [])].filter(Boolean)) {
+    const images = [project.coverImage, ...(project.screenshots ?? []), ...(project.previousVersion?.screenshots ?? [])];
+    for (const image of images.filter(Boolean)) {
       assert.ok(fileExists(`public${image.src}`), `missing public${image.src}`);
       assert.ok(image.alt.trim(), `${image.src} alt`);
       assert.ok(image.width > 0 && image.height > 0, `${image.src} size`);

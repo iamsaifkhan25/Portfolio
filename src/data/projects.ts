@@ -25,6 +25,15 @@ export interface ProjectVideo {
   readonly title?: string;
 }
 
+/** Screenshots of an earlier version, shown in a collapsed section of the project dialog. */
+export interface ProjectPreviousVersion {
+  /** Text of the toggle that opens the section. */
+  readonly label: string;
+  /** One line of context shown above the screenshots. */
+  readonly note: string;
+  readonly screenshots: readonly ProjectImage[];
+}
+
 export interface ProjectPipeline {
   readonly title: string;
   readonly stages: readonly { readonly label: string; readonly detail: string }[];
@@ -49,6 +58,7 @@ export interface Project {
   readonly coverImage?: ProjectImage;
   readonly screenshots?: readonly ProjectImage[];
   readonly videos?: readonly ProjectVideo[];
+  readonly previousVersion?: ProjectPreviousVersion;
   readonly pipeline?: ProjectPipeline;
   readonly caseStudy: {
     readonly story: readonly string[];
@@ -136,41 +146,58 @@ export const projects: readonly Project[] = [
     id: "open-study-deck",
     order: 2,
     title: "Open Study Deck",
-    summary: "Turn notes and textbook images into study cards, then keep them in a browser library.",
+    summary: "Turn notes and textbook images into study decks, review flashcards one at a time, and keep everything in a browser library.",
     caseStudy: {
       story: [
         "Open Study Deck started with a conversation with my sister about using Gemini to make study notes.",
         "I wondered whether I could turn that process into something simpler: a free tool where students could create useful study materials without needing to understand prompts, configure a complicated application, or pay for a subscription.",
-        "The project grew into a browser-first study tool with summaries, detailed outlines, simple explanations, and flashcards.",
-        "I wanted to keep it ad-free and inexpensive to operate, so the design avoids a traditional account-and-database system. I later added limited guest access alongside the option to bring your own API key.",
+        "The project grew into a browser-first study tool with summaries, simple explanations, detailed outlines, and flashcards. I wanted to keep it ad-free and inexpensive to operate, so it avoids a traditional account-and-database system, with limited guest access alongside the option to bring your own API key.",
+        "It was my first project, and over time the problems added up. Three visual styles were mixed together, some buttons and links were hard or impossible to see, the About page no longer described how the site worked, and most of the logic sat in one 2,017-line file with no browser tests behind it.",
+        "In December 2026 I revamped it with Claude Code as a pair. It reviewed the old site first without changing anything. I decided what to change and checked the result before it went live.",
         "It's a live product that I'm still learning from and improving.",
       ],
-      purpose: "Turn notes and textbook images into study material in one workspace, then return to earlier decks in the same browser.",
+      purpose: "Turn notes and textbook images into study material in one workspace, study it card by card, and return to earlier decks in the same browser.",
       features: [
         "Summarize produces bullet highlights; ELI5 gives a simplified explanation and analogy; Detailed Outline organizes topics hierarchically; Flashcards creates question-and-answer cards.",
-        "Card themes change the presentation, and PNG export captures the styled canvas in the browser.",
+        "Cards fill in live as the AI writes them, in guest mode and with your own key.",
+        "Review mode shows one flashcard at a time. You flip it with a tap or Space, mark it with a swipe, the arrow keys, or the buttons, and a light spaced-repetition schedule is saved in the browser.",
+        "The library can be searched, filtered by study mode, renamed, duplicated, and backed up or restored as a file.",
+        "Decks export as a PNG, a copied image, Markdown, or an Anki CSV, or through the device's share menu where supported. A Ctrl/⌘K command palette reaches every action, and a service worker keeps the app shell working offline.",
       ],
       workflow: [
-        { title: "Choose access and input", detail: "Open the workstation with limited Guest Access or your own Gemini API key, then paste notes or upload a textbook image." },
-        { title: "Generate and review", detail: "Choose one of the four study modes, generate the deck, and review the result before using it to study." },
-        { title: "Keep or export", detail: "Return to saved decks in the current browser's library, adjust the card theme, or download a PNG." },
+        { title: "Choose access and add material", detail: "Use limited Guest Access or your own Gemini API key, then paste notes or upload a textbook image. The studio numbers each step: source, mode, generate." },
+        { title: "Generate and check", detail: "Choose one of the four study modes and watch the deck fill in, then review the result before studying from it." },
+        { title: "Study, keep, or export", detail: "Study flashcards in review mode, return to saved decks in the browser library, or export the deck in the format you need." },
       ],
       implementation: [
-        "HTML, CSS, and JavaScript modules form the Vite frontend. Guest generation uses a Cloudflare Pages Function, Turnstile bot checks, and a KV daily quota before calling Gemini.",
-        "BYOK generation goes directly from the browser to Google Gemini. Deck history and preferences use localStorage; html2canvas-pro renders PNG exports from the card canvas.",
+        "HTML, CSS, and JavaScript modules form the Vite frontend. Guest generation uses a Cloudflare Pages Function, Turnstile bot checks, and a KV daily quota before calling Gemini, and streams the response back to the page. BYOK generation goes directly from the browser to Gemini.",
+        "The revamp split the 2,017-line app.js into an 886-line core and 15 small UI modules, and the 3,897-line stylesheet into eight files organized in CSS cascade layers. Shared color tokens switch between light and dark with light-dark(), replacing a separate set of dark-mode overrides.",
+        "Three libraries used to load from CDNs at runtime: Tailwind's development-only CDN, an unpinned Gemini SDK, and the PNG export library. Everything is now installed from npm and bundled, and the Gemini SDK only loads when someone uses their own key. PNG exports are rendered with modern-screenshot.",
+        "Testing went from 203 unit tests to 249, plus 34 Playwright runs on desktop and mobile (including guest-mode quota and outage cases), screenshot comparisons in light and dark, and Lighthouse checks. GitHub Actions runs all of them on every change.",
       ],
       decisions: [
         "Keeping decks in the browser avoids an account and cloud deck database, but limits the library to that browser. Generation still sends content to Gemini, through the guest gateway or directly with the visitor's key.",
-        "A visitor's key stays in sessionStorage by default; remembering it on the device requires opting in. Analytics is consent-gated and excludes study content, generated answers, and keys. These describe the documented design, rather than an independent privacy audit.",
+        "A visitor's key stays in sessionStorage by default; remembering it on the device requires opting in. Analytics is consent-gated and excludes study content, generated answers, and keys. The new review events send only rough ranges, such as a deck size of 1 to 5. These describe the documented design, rather than an independent privacy audit.",
+        "The revamp started with a read-only review of the old site. It listed mixed visual styles, visible bugs, wording that no longer matched the site, fragile code, and missing tests, and that list set the order of the work.",
+        "Custom overlays became native dialog elements and popover menus, which handle focus and the Escape key on their own. The blur effect is now limited to floating parts such as the top bar and dialogs, instead of every button and card.",
+        "Lighthouse scores are checked in CI on every change rather than once, so a change that lowers a score fails the build.",
       ],
       results: [
-        "The live tool brings generation, card presentation, a browser library, and PNG export into one workflow. The supplied workspace and library captures show generated summaries and saved Q&A decks.",
-        "PNG export still has a known rendering issue: text overlaps in the supplied exported card. That issue remains unresolved; the workspace and library images show the in-app cards, not a corrected export.",
-        "AI-generated material needs review. The library belongs to the current browser; local storage does not provide cross-device sync and clearing it removes saved decks.",
+        "The revamp went live on openstudydeck.com in December 2026, across nine commits and 105 changed files.",
+        "Fixed along the way: help links that were white on white in light mode, primary buttons that looked disabled, a mobile message that covered the study-mode buttons, a card area that stayed white in dark mode, and the PNG export issue where text overlapped. Flashcard PNGs now include the answers, and line breaks and long words survive every export format.",
+        "The site scores 100 in all four Lighthouse categories on five pages, on mobile and desktop. The old version was never measured, so this is not a before-and-after comparison.",
+        "The About page and other subpages were rewritten to match how the site works, including the guest-mode function and consent-based analytics.",
+        "AI-generated material still needs review. The library belongs to the current browser; it does not sync across devices, and clearing browser storage removes saved decks unless they were backed up first.",
+      ],
+      lessons: [
+        "A read-only review before any change made the revamp manageable. It turned a general feeling that the site was messy into a concrete list I could work through and check.",
+        "Bugs like invisible links went unnoticed because nothing looked at the page the way a visitor does. Browser and screenshot tests now catch that kind of problem before it ships.",
+        "The words on the site are part of the product. Saying there was no backend stopped being true once guest mode existed, and that needed the same attention as the code.",
+        "Loading libraries from a CDN was quick when I started, but an unpinned SDK could change under the site at any time. Pinning and bundling dependencies made the build predictable.",
       ],
     },
     category: "Study tool",
-    techStack: ["HTML / CSS", "JavaScript", "Vite", "Gemini", "Cloudflare Pages Functions / KV / Turnstile"],
+    techStack: ["HTML / CSS", "JavaScript", "Vite", "Gemini (streaming)", "Cloudflare Pages Functions / KV / Turnstile", "Service worker", "Playwright / Lighthouse / GitHub Actions"],
     status: "live",
     links: {
       demo: "https://openstudydeck.com/",
@@ -178,29 +205,67 @@ export const projects: readonly Project[] = [
     },
     coverImage: {
       src: "/projects/open-study-deck/home.webp",
-      alt: "Open Study Deck home page with Launch Workstation and Configure API Key controls.",
+      alt: "Open Study Deck home page with the headline Turn your notes into study decks in seconds, a Start studying button, and a preview summary card.",
       width: 1600,
-      height: 785,
-      caption: "The home page introduces guest access and the browser-first study workspace.",
+      height: 800,
+      caption: "The revamped home page leads with one clear starting point and a preview of a finished card.",
     },
     screenshots: [
       {
-        src: "/projects/open-study-deck/generated-workspace.webp",
-        title: "From input to a generated study deck",
-        alt: "Open Study Deck workspace in guest mode, with a Rental Magica Wikipedia URL in the text input and a generated summary card beside the study-mode controls.",
+        src: "/projects/open-study-deck/studio.webp",
+        title: "A studio in numbered steps",
+        alt: "Open Study Deck studio with the Guest and My API key access switch, step one Source with Image and Text tabs, and a Photosynthesis flashcard deck open on the right.",
         width: 1600,
-        height: 770,
-        caption: "Generated workspace with a summary card and controls for summaries, explanations, outlines, and flashcards.",
+        height: 1000,
+        caption: "Access, source, mode, and generate sit beside the open deck. This flashcard deck was written for the capture and loaded through library import, because the Turnstile check blocks automated guest generation.",
+      },
+      {
+        src: "/projects/open-study-deck/review.webp",
+        title: "Review mode",
+        alt: "Study dialog showing card 1 of 5 from the Photosynthesis deck, flipped to its answer, In the chloroplasts, with Again and Got it buttons.",
+        width: 1600,
+        height: 800,
+        caption: "Review mode shows one card at a time. You flip it, then mark it with a swipe, the arrow keys, or the buttons. The deck is the one imported for the studio capture.",
       },
       {
         src: "/projects/open-study-deck/library.webp",
-        title: "Returning to saved material",
-        alt: "Study Library showing two locally saved Rental Magica decks: summary bullets and question-and-answer flashcards.",
+        title: "A searchable library",
+        alt: "Your decks library with a search box, study-mode filter chips, Import and Export buttons, and two saved Photosynthesis decks grouped under Today.",
         width: 1600,
-        height: 775,
-        caption: "The browser library holds generated study decks on the current computer.",
+        height: 800,
+        caption: "The library adds search, mode filters, date grouping, and backup and restore. It still lives only in the current browser. Both decks were imported for these captures.",
       },
     ],
+    previousVersion: {
+      label: "View the old site (before the December 2026 revamp)",
+      note: "These captures show Open Study Deck before the revamp, with the original home page, workspace, and library.",
+      screenshots: [
+        {
+          src: "/projects/open-study-deck/before-revamp/home.webp",
+          title: "Old home page",
+          alt: "The earlier Open Study Deck home page with Launch Workstation and Configure API Key controls.",
+          width: 1600,
+          height: 785,
+          caption: "The earlier home page introduced guest access and the browser-first study workspace.",
+        },
+        {
+          src: "/projects/open-study-deck/before-revamp/generated-workspace.webp",
+          title: "Old workspace with a generated deck",
+          alt: "The earlier Open Study Deck workspace in guest mode, with a Rental Magica Wikipedia URL in the text input and a generated summary card beside the study-mode controls.",
+          width: 1600,
+          height: 770,
+          caption: "The earlier workspace with a generated summary card and controls for summaries, explanations, outlines, and flashcards.",
+        },
+        {
+          src: "/projects/open-study-deck/before-revamp/library.webp",
+          title: "Old study library",
+          alt: "The earlier Study Library showing two locally saved Rental Magica decks: summary bullets and question-and-answer flashcards.",
+          width: 1600,
+          height: 775,
+          caption: "The earlier browser library, which listed saved decks without search, filters, or backup.",
+        },
+      ],
+    },
   },
   {
     id: "echoscape-labs",
