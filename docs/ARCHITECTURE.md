@@ -35,6 +35,8 @@ tests/                  node:test suites, no extra test framework
 
 **Contact form.** Netlify Forms needs a static form to detect at deploy time, so `public/__forms.html` declares the fields and `ContactForm` posts to it with `fetch`. Validation errors are shown inline. If delivery fails, the form switches to an "email me instead" panel and keeps the visitor's entries for a retry. A honeypot field filters bots. A test keeps the rendered fields and the static definition in sync.
 
+**Inline head scripts.** Two small scripts in the root layout run before React hydrates. `lib/headCleanup.ts` removes the line break and promotional comment that Netlify's edge inserts into `<head>` on the production site; left in place, they make React throw hydration error #418 on every page and re-render it on the client. Netlify has no setting to turn this off. `lib/theme.ts` then applies the saved or system theme before first paint.
+
 **SEO.** `lib/site.ts` builds canonical URLs and Open Graph/Twitter metadata per page. Netlify branch and preview deploys are marked `noindex`.
 
 ## Images
