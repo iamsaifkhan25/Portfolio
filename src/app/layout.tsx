@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PaperBackground from "@/components/PaperBackground";
 import { isPreviewDeploy, siteUrl } from "@/lib/site";
+import { headCleanupScript } from "@/lib/headCleanup";
 import { themeScript } from "@/lib/theme";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -76,6 +77,9 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       <head>
+        {/* Removes the comment Netlify injects into <head>, before React
+            hydrates; see src/lib/headCleanup.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: headCleanupScript }} />
         {/* Applies the saved or system theme before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
